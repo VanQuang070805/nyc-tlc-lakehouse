@@ -1,0 +1,11 @@
+catalog:
+  default:
+    type: sql
+    uri: sqlite:///D:/DataPlatform/nyc-tlc-lakehouse/iceberg_catalog.db
+    warehouse: s3://lakehouse/iceberg
+    s3.endpoint: http://localhost:9000
+    s3.access-key-id: minioadmin
+    s3.secret-access-key: change-this-password
+    s3.region: us-east-1
+    py-io-impl: pyiceberg.io.pyarrow.PyArrowFileIO
+    write.parquet.compression-codec: zstd

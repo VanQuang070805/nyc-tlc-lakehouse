@@ -1,0 +1,13 @@
+nyc_tlc:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: gold
+      host: localhost
+      port: 8123
+      user: default
+      password: ''
+      secure: false
+      verify: false
+      threads: 2

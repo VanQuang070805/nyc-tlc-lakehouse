@@ -1,0 +1,52 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and local lakehouse state
+data/landing/*
+data/bronze/*
+data/silver/*
+data/gold/*
+data/quarantine/*
+data/metadata/*
+!data/*/.gitkeep
+*.parquet
+*.csv
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# dbt
+dbt_nyc/target/
+dbt_nyc/logs/
+dbt_nyc/dbt_packages/
+dbt_nyc/.user.yml
+
+# Local and generated artifacts
+outputs/
+work_inspect/
+rendered_*/
+node_modules/
+*.docx
+*.xlsx
+*.pdf
+*.png
+*.tmp
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

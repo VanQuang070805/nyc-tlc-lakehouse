@@ -1,0 +1,9 @@
+pyarrow
+pandas
+s3fs
+boto3
+python-dotenv
+pyiceberg[pyarrow,s3fs,sql-sqlite]
+dbt-core
+dbt-clickhouse
+pytest

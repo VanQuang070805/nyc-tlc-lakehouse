@@ -1,0 +1,27 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-this-password}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - "${LAKEHOUSE_ROOT:-D:/DataPlatform}/minio/data:/data"
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    container_name: clickhouse
+    depends_on:
+      - minio
+    ports:
+      - "${CLICKHOUSE_HTTP_PORT:-8123}:8123"
+      - "${CLICKHOUSE_NATIVE_PORT:-9002}:9000"
+    volumes:
+      - "${LAKEHOUSE_ROOT:-D:/DataPlatform}/clickhouse/data:/var/lib/clickhouse"
+      - "${LAKEHOUSE_ROOT:-D:/DataPlatform}/clickhouse/logs:/var/log/clickhouse-server"
+    restart: unless-stopped

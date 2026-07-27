@@ -1,0 +1,14 @@
+source_month,source_file,source_type,target_table,status
+YYYY-01,yellow_tripdata_YYYY-01.parquet,parquet,yellow_trips,planned
+YYYY-02,yellow_tripdata_YYYY-02.parquet,parquet,yellow_trips,planned
+YYYY-03,yellow_tripdata_YYYY-03.parquet,parquet,yellow_trips,planned
+YYYY-04,yellow_tripdata_YYYY-04.parquet,parquet,yellow_trips,planned
+YYYY-05,yellow_tripdata_YYYY-05.parquet,parquet,yellow_trips,planned
+YYYY-06,yellow_tripdata_YYYY-06.parquet,parquet,yellow_trips,planned
+YYYY-07,yellow_tripdata_YYYY-07.parquet,parquet,yellow_trips,planned
+YYYY-08,yellow_tripdata_YYYY-08.parquet,parquet,yellow_trips,planned
+YYYY-09,yellow_tripdata_YYYY-09.parquet,parquet,yellow_trips,planned
+YYYY-10,yellow_tripdata_YYYY-10.parquet,parquet,yellow_trips,planned
+YYYY-11,yellow_tripdata_YYYY-11.parquet,parquet,yellow_trips,planned
+YYYY-12,yellow_tripdata_YYYY-12.parquet,parquet,yellow_trips,planned
+lookup,taxi_zone.csv,reference,zone_lookup,planned
