@@ -8,6 +8,10 @@ README này được viết để người đọc có thể hiểu cả **kiến
 
 ## 1. Pipeline tổng thể
 
+![NYC TLC Lakehouse sketch](docs/nyc-tlc-lakehouse-pipeline-sketch.png)
+
+### Detailed pipeline
+
 ![NYC TLC Lakehouse pipeline](docs/nyc-tlc-lakehouse-pipeline.svg)
 
 Sơ đồ nguồn Mermaid có thể chỉnh sửa nằm tại [`docs/nyc-tlc-lakehouse-pipeline.mmd`](docs/nyc-tlc-lakehouse-pipeline.mmd).
@@ -435,19 +439,3 @@ Việc mô tả rõ trạng thái này giúp README phản ánh đúng năng l�
 - `docs/`: kiến trúc, data contract, runbook và sơ đồ pipeline.
 - `powerbi/`: hướng dẫn kết nối Power BI.
 - `tests/`: kiểm tra contract của repository.
-
-## 13. Tài liệu tham khảo
-
-- [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
-- [Apache Iceberg documentation](https://iceberg.apache.org/docs/latest/)
-- [Apache Iceberg table evolution](https://iceberg.apache.org/docs/latest/evolution/)
-- [MinIO documentation](https://min.io/docs/minio/linux/index.html)
-- [Airbyte documentation](https://docs.airbyte.com/)
-- [ClickHouse documentation](https://clickhouse.com/docs)
-- [dbt Developer Hub](https://docs.getdbt.com/)
-- [Power BI semantic models](https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand)
-- [Docker Compose documentation](https://docs.docker.com/compose/)
-
-## 14. Tóm tắt để trình bày với nhà tuyển dụng
-
-> Tôi xây dựng một lakehouse local cho 12 tháng NYC TLC Yellow Taxi. Airbyte chịu trách nhiệm ingestion vào MinIO Bronze; PyArrow/PyIceberg chuẩn hóa và ghi Iceberg Silver; ClickHouse cung cấp analytical serving; dbt Core xây Gold bằng SQL kèm test và documentation; Power BI xây semantic model và dashboard. Tôi kiểm soát completeness, schema, validity, uniqueness, referential integrity và reconciliation trước khi publish Gold. Docker Compose giúp tái lập môi trường local, còn manifest, checksum, run ID và lineage giúp truy vết dữ liệu từ dashboard về file nguồn.
