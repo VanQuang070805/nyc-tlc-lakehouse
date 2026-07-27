@@ -1,7 +1,5 @@
 # NYC TLC Lakehouse
 
-[![CI](https://github.com/VanQuang070805/nyc-tlc-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/VanQuang070805/nyc-tlc-lakehouse/actions/workflows/ci.yml)
-
 Đây là dự án cá nhân xây dựng một **data lakehouse end to end** cho dữ liệu NYC TLC Yellow Taxi trong một năm. Mục tiêu của dự án là thể hiện đầy đủ cách dữ liệu đi từ file nguồn, qua ingestion, lưu trữ Bronze, xử lý thành bảng Iceberg Silver, phục vụ bằng ClickHouse, mô hình hóa Gold bằng dbt và cuối cùng được tiêu thụ trong Power BI.
 
 README này được viết để người đọc có thể hiểu cả **kiến trúc**, **lý do lựa chọn công nghệ**, **vai trò của từng component**, **mô hình dữ liệu**, **các cổng kiểm soát chất lượng** và **giới hạn hiện tại của bản local**.
@@ -9,10 +7,6 @@ README này được viết để người đọc có thể hiểu cả **kiến
 ## 1. Pipeline tổng thể
 
 ![NYC TLC Lakehouse sketch](docs/nyc-tlc-lakehouse-pipeline-sketch.png)
-
-### Detailed pipeline
-
-![NYC TLC Lakehouse pipeline](docs/nyc-tlc-lakehouse-pipeline.svg)
 
 Sơ đồ nguồn Mermaid có thể chỉnh sửa nằm tại [`docs/nyc-tlc-lakehouse-pipeline.mmd`](docs/nyc-tlc-lakehouse-pipeline.mmd).
 
