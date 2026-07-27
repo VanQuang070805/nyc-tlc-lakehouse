@@ -1,0 +1,22 @@
+flowchart LR
+  S["NYC TLC: 12 monthly Parquet + taxi_zone.csv"] --> A["Airbyte\n13 connections\njob status + retry"]
+  A --> B["MinIO\nBronze / immutable objects"]
+  B --> P["PyArrow + PyIceberg\nstandardize + validate + write"]
+  P --> I["Apache Iceberg Silver\nsnapshots + schema + partitions"]
+  I --> C["ClickHouse\nanalytical SQL serving"]
+  C --> D["dbt Core\nmodels + tests + docs"]
+  D --> G["Gold\nfct_daily_trips + dimensions"]
+  G --> BI["Power BI\nsemantic model + dashboards"]
+  Q["DQ + governance + monitoring\nmanifest + lineage + reconciliation"] -. controls .-> A
+  Q -. controls .-> P
+  Q -. release gate .-> G
+  classDef source fill:#e3f2fd,stroke:#1976d2,color:#102a43
+  classDef ingest fill:#fff3e0,stroke:#ef6c00,color:#102a43
+  classDef lake fill:#e8f5e9,stroke:#2e7d32,color:#102a43
+  classDef serve fill:#f3e5f5,stroke:#7b1fa2,color:#102a43
+  classDef control fill:#eceff1,stroke:#546e7a,color:#102a43
+  class S source
+  class A ingest
+  class B,P,I lake
+  class C,D,G,BI serve
+  class Q control
