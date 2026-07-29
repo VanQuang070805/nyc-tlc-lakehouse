@@ -1,19 +1,41 @@
 [CmdletBinding()]
 param(
-    [string]$SourceDir = 'D:\DataPlatform\nyc-tlc-data\source'
+    [string]$SourceDir = '',
+    [switch]$DryRun,
+    [switch]$SkipPreflight
 )
 
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
-Set-Location $project
+Set-Location -LiteralPath $project
 
-& "$project\scripts\check_environment.ps1"
-& "$project\scripts\inventory_sources.ps1" -SourceDir $SourceDir
+$python = Join-Path $project '.venv\Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $python)) {
+    throw "Project Python was not found at $python. Create the venv first."
+}
 
-Write-Host 'Step 1: sync the 13 Airbyte connections sequentially.'
-Write-Host 'Step 2: run the Silver build after all ingestion jobs succeed.'
-Write-Host 'Step 3: run data quality and annual reconciliation.'
-Write-Host 'Step 4: run dbt build and dbt test.'
-Write-Host 'Step 5: refresh Power BI only after all checks pass.'
+if (-not $SkipPreflight) {
+    if ($DryRun) {
+        & (Join-Path $project 'scripts\check_environment.ps1') -SkipCapacityCheck
+    } else {
+        & (Join-Path $project 'scripts\check_environment.ps1')
+    }
+    if (-not $?) { throw 'Environment preflight failed.' }
+}
 
-throw 'Orchestration skeleton only: configure Airbyte connection IDs and Silver/dbt commands before scheduling.'
+$inventorySource = if ($SourceDir) { $SourceDir } else { 'D:\DataPlatform\nyc-tlc-data\source' }
+& (Join-Path $project 'scripts\inventory_sources.ps1') -SourceDir $inventorySource
+if (-not $?) { throw 'Source inventory failed.' }
+
+$ingestionArgs = @((Join-Path $project 'scripts\ingest_landing.py'))
+if ($SourceDir) { $ingestionArgs += @('--source-dir', $SourceDir) }
+if ($DryRun) { $ingestionArgs += '--dry-run' }
+
+Write-Host 'Step 1: validate and ingest 13 source files into MinIO Bronze.'
+& $python @ingestionArgs
+if ($LASTEXITCODE -ne 0) { throw 'Python ingestion failed. Read the manifest and retry the failed source.' }
+
+Write-Host ''
+Write-Host 'Bronze ingestion gate passed.'
+Write-Host 'Next gates: build Iceberg Silver, run DQ/reconciliation, run dbt build/test, then refresh Power BI.'
+Write-Host 'No Airbyte connection, HTTP file server or Airbyte job is required by this pipeline.'

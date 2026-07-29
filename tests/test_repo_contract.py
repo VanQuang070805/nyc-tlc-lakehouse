@@ -10,7 +10,7 @@ def test_required_directories_exist():
         'data/bronze',
         'data/silver',
         'data/gold',
-        'ingestion/airbyte',
+        'ingestion/python',
         'dbt_nyc/models',
         'scripts',
         'src',
@@ -29,10 +29,15 @@ def test_required_files_exist():
         'docs/architecture.md',
         'docs/data_contract.md',
         'dbt_nyc/dbt_project.yml',
+        'scripts/ingest_landing.py',
+        'docs/ingestion-python.md',
     ]
     for relative in required:
         assert (ROOT / relative).is_file(), relative
 
 
 def test_secret_file_is_not_present():
-    assert not (ROOT / '.env').exists()
+    # A developer may have a local .env; the repository contract is that it is
+    # ignored and never committed, not that it must be deleted from the machine.
+    gitignore = (ROOT / '.gitignore').read_text(encoding='utf-8')
+    assert '\n.env\n' in gitignore

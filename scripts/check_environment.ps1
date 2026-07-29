@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$ProjectRoot = (Get-Location).Path
+    [string]$ProjectRoot = (Get-Location).Path,
+    [switch]$SkipCapacityCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,10 +11,13 @@ docker info --format '{{.OSType}} {{.Architecture}}'
 docker system df
 Get-PSDrive C
 Get-PSDrive D
-Get-NetTCPConnection -LocalPort 8000,8123,9000,9001 -ErrorAction SilentlyContinue
+Get-NetTCPConnection -LocalPort 8123,9000,9001 -ErrorAction SilentlyContinue
 
 $drive = Get-PSDrive D
-if ($drive.Free -lt 15GB) {
+if (-not $SkipCapacityCheck -and $drive.Free -lt 15GB) {
     throw 'Drive D has less than 15 GB free. Do not run the 12-month pipeline yet.'
 }
-Write-Host 'Environment preflight passed.'
+if ($SkipCapacityCheck -and $drive.Free -lt 15GB) {
+    Write-Warning 'Drive D has less than 15 GB free; capacity check is skipped because this is a dry-run.'
+}
+Write-Host 'Environment preflight passed for MinIO, ClickHouse and Python ingestion.'

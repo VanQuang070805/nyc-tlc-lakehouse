@@ -1,5 +1,5 @@
 flowchart LR
-  S["NYC TLC: 12 monthly Parquet + taxi_zone.csv"] --> A["Airbyte\n13 connections\njob status + retry"]
+  S["NYC TLC: 12 monthly Parquet + taxi_zone.csv"] --> A["Python ingestion\n13 files\nchecksum + manifest + retry"]
   A --> B["MinIO\nBronze / immutable objects"]
   B --> P["PyArrow + PyIceberg\nstandardize + validate + write"]
   P --> I["Apache Iceberg Silver\nsnapshots + schema + partitions"]
