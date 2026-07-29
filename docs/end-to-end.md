@@ -230,14 +230,42 @@ source_checksum
 Sau đó tạo Arrow table và append vào `silver.yellow_trips`:
 
 ```python
+from pyiceberg.catalog import Catalog
+from pyiceberg.partitioning import PartitionField, PartitionSpec
+from pyiceberg.schema import assign_fresh_schema_ids
+from pyiceberg.transforms import IdentityTransform
+
+iceberg_schema_with_field_ids = assign_fresh_schema_ids(
+    Catalog._convert_schema_if_needed(canonical.schema, 2)
+)
+source_month_id = iceberg_schema_with_field_ids.find_field("source_month").field_id
+partition_spec = PartitionSpec(
+    PartitionField(
+        source_id=source_month_id,
+        field_id=1000,
+        transform=IdentityTransform(),
+        name="source_month",
+    )
+)
 table = catalog.create_table(
     "silver.yellow_trips",
-    schema=canonical.schema,
+    schema=iceberg_schema_with_field_ids,
     location="s3://lakehouse/iceberg/silver/yellow_trips",
     partition_spec=partition_spec,
 )
-table.append(canonical, snapshot_properties={"pipeline_run_id": run_id})
+if table.current_snapshot() is None:
+    table.append(canonical, snapshot_properties={"pipeline_run_id": run_id})
+else:
+    table.dynamic_partition_overwrite(
+        canonical,
+        snapshot_properties={"pipeline_run_id": run_id, "source_month": source_month},
+    )
 ```
+
+`iceberg_schema_with_field_ids` is created by `build_silver.py` from the
+Arrow schema before the partition spec is built. This is required because
+Parquet source files do not carry Iceberg field IDs. Re-running a month uses
+`dynamic_partition_overwrite` so the month is replaced rather than duplicated.
 
 ### Chạy thật
 

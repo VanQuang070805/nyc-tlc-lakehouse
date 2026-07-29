@@ -2,8 +2,8 @@
 
 The command reads immutable Bronze objects from MinIO (or local source files
 for a controlled smoke test), standardizes the NYC TLC schema, writes one
-Parquet file per month for audit/serving, and appends the same Arrow tables to
-Iceberg tables in MinIO.
+Parquet file per month for audit/serving, and writes the same Arrow tables to
+an Iceberg table in MinIO with month-level idempotency.
 """
 
 from __future__ import annotations
@@ -25,9 +25,10 @@ import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
 from botocore.exceptions import ClientError
 from dotenv import load_dotenv
-from pyiceberg.catalog import load_catalog
+from pyiceberg.catalog import Catalog, load_catalog
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.partitioning import PartitionField, PartitionSpec
+from pyiceberg.schema import assign_fresh_schema_ids
 from pyiceberg.transforms import IdentityTransform
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -177,7 +178,13 @@ def get_or_create_table(catalog: Any, identifier: str, arrow_schema: pa.Schema, 
             catalog.create_namespace(namespace)
         except Exception:
             pass
-        source_month_id = arrow_schema.get_field_index("source_month") + 1
+        # Arrow schemas read from Parquet do not carry Iceberg field IDs.  The
+        # catalog converter therefore gives them temporary -1 IDs.  Create a
+        # real Iceberg schema first, then build the partition spec from the
+        # real source field ID.  Passing an Arrow positional index here causes
+        # PyIceberg to fail with "Could not find in old schema".
+        iceberg_schema = assign_fresh_schema_ids(Catalog._convert_schema_if_needed(arrow_schema, 2))
+        source_month_id = iceberg_schema.find_field("source_month").field_id
         partition_spec = PartitionSpec(
             PartitionField(
                 source_id=source_month_id,
@@ -188,7 +195,7 @@ def get_or_create_table(catalog: Any, identifier: str, arrow_schema: pa.Schema, 
         )
         return catalog.create_table(
             identifier,
-            schema=arrow_schema,
+            schema=iceberg_schema,
             location=location,
             partition_spec=partition_spec,
         )
@@ -271,7 +278,18 @@ def main() -> int:
                             canonical.schema,
                             f"s3://{args.bucket}/iceberg/silver/yellow_trips",
                         )
-                    trip_table.append(canonical, snapshot_properties={"pipeline_run_id": run_id})
+                    snapshot_properties = {"pipeline_run_id": run_id, "source_month": source_month}
+                    if trip_table.current_snapshot() is None:
+                        trip_table.append(canonical, snapshot_properties=snapshot_properties)
+                    else:
+                        # Replace the month partition instead of blindly
+                        # appending it. If a run is interrupted after January
+                        # and retried, January is rewritten once rather than
+                        # duplicated.
+                        trip_table.dynamic_partition_overwrite(
+                            canonical,
+                            snapshot_properties=snapshot_properties,
+                        )
                 rows.append(
                     {
                         "pipeline_run_id": run_id,

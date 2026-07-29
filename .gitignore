@@ -33,6 +33,7 @@ dbt_nyc/target/
 dbt_nyc/logs/
 dbt_nyc/dbt_packages/
 dbt_nyc/.user.yml
+dbt_nyc/profiles.yml
 
 # Local and generated artifacts
 outputs/

@@ -24,4 +24,5 @@ services:
     volumes:
       - "${LAKEHOUSE_ROOT:-D:/DataPlatform}/clickhouse/data:/var/lib/clickhouse"
       - "${LAKEHOUSE_ROOT:-D:/DataPlatform}/clickhouse/logs:/var/log/clickhouse-server"
+      - "./clickhouse/users.d:/etc/clickhouse-server/users.d:ro"
     restart: unless-stopped

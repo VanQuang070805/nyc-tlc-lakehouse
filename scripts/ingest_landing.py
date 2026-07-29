@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import logging
 import mimetypes
 import os
 import re
@@ -21,6 +22,7 @@ from typing import Any
 from uuid import uuid4
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 from dotenv import load_dotenv
 
@@ -44,10 +46,21 @@ MANIFEST_FIELDS = [
     "status",
     "error",
 ]
+CHUNK_SIZE_BYTES = 1024 * 1024
+LOGGER = logging.getLogger("nyc_tlc.ingestion")
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def configure_logging() -> None:
+    """Configure concise console logging without writing secrets to a log file."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)sZ %(levelname)s %(message)s",
+        datefmt="%Y-%m-%dT%H:%M:%S",
+    )
 
 
 def env_value(*names: str, default: str | None = None) -> str | None:
@@ -70,7 +83,7 @@ def normalize_endpoint(value: str, port: str = "9000") -> str:
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+        for chunk in iter(lambda: handle.read(CHUNK_SIZE_BYTES), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -139,6 +152,12 @@ def make_s3_client() -> Any:
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
         region_name=env_value("MINIO_REGION", default="us-east-1"),
+        config=Config(
+            connect_timeout=10,
+            read_timeout=120,
+            retries={"mode": "standard", "max_attempts": 5},
+            max_pool_connections=4,
+        ),
     )
 
 
@@ -147,11 +166,14 @@ def ensure_bucket(s3: Any, bucket: str) -> None:
         s3.head_bucket(Bucket=bucket)
     except ClientError as exc:
         status = exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
-        if status not in (403, 404):
-            raise
         if status == 403:
             raise RuntimeError(f"No permission to access MinIO bucket: {bucket}") from exc
-        s3.create_bucket(Bucket=bucket)
+        code = str(exc.response.get("Error", {}).get("Code", ""))
+        if status in (404, 301) or code in {"404", "NoSuchBucket", "NotFound"}:
+            s3.create_bucket(Bucket=bucket)
+            LOGGER.info("Created bucket s3://%s", bucket)
+            return
+        raise
 
 
 def existing_object(s3: Any, bucket: str, key: str) -> dict[str, Any] | None:
@@ -165,6 +187,28 @@ def existing_object(s3: Any, bucket: str, key: str) -> dict[str, Any] | None:
         if code in ("404", "NoSuchKey", "NotFound"):
             return None
         raise
+
+
+def verify_uploaded_object(
+    s3: Any,
+    bucket: str,
+    key: str,
+    expected_size: int,
+    expected_checksum: str,
+) -> None:
+    """Fail the file if MinIO does not expose the expected object metadata."""
+    remote = existing_object(s3, bucket, key)
+    if remote is None:
+        raise RuntimeError(f"Upload verification failed: object does not exist: s3://{bucket}/{key}")
+    metadata = {str(k).lower(): str(v) for k, v in remote.get("Metadata", {}).items()}
+    actual_size = int(remote.get("ContentLength", -1))
+    actual_checksum = metadata.get("sha256")
+    if actual_size != expected_size or actual_checksum != expected_checksum:
+        raise RuntimeError(
+            "Upload verification failed for "
+            f"s3://{bucket}/{key}: size={actual_size}/{expected_size}, "
+            f"sha256={actual_checksum}/{expected_checksum}"
+        )
 
 
 def write_manifest(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -234,10 +278,12 @@ def process_file(
                 },
             },
         )
+        verify_uploaded_object(s3, bucket, key, size, checksum)
         record["status"] = "uploaded_replaced" if remote else "uploaded"
     except Exception as exc:  # one file failure must be visible and retryable
         record["status"] = "failed"
         record["error"] = f"{type(exc).__name__}: {exc}"
+        LOGGER.error("%s failed: %s", path.name, record["error"])
     return record
 
 
@@ -255,6 +301,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    configure_logging()
     load_dotenv(PROJECT_ROOT / ".env")
     args = parse_args()
     source_dir = Path(args.source_dir).expanduser().resolve()
@@ -268,6 +315,7 @@ def main() -> int:
     run_id = args.run_id or f"ingest-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid4().hex[:8]}"
     ingestion_ts = utc_now()
     sources = discover_sources(source_dir, year)
+    LOGGER.info("Discovered %d source files in %s", len(sources), source_dir)
     s3 = None if args.dry_run else make_s3_client()
     if s3 is not None:
         ensure_bucket(s3, args.bucket)
