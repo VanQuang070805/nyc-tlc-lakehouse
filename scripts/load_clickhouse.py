@@ -6,6 +6,7 @@ import argparse
 import os
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from dotenv import load_dotenv
@@ -26,8 +27,12 @@ def ch_request(query: str, body: bytes | None = None) -> str:
     port = os.getenv("CLICKHOUSE_HTTP_PORT", "8123")
     params = {"query": query, "user": os.getenv("CLICKHOUSE_USER", "default"), "password": os.getenv("CLICKHOUSE_PASSWORD", "")}
     request = Request(f"http://{host}:{port}/?{urlencode(params)}", data=body, method="POST")
-    with urlopen(request, timeout=300) as response:
-        return response.read().decode("utf-8", errors="replace")
+    try:
+        with urlopen(request, timeout=300) as response:
+            return response.read().decode("utf-8", errors="replace")
+    except HTTPError as exc:
+        details = exc.read().decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"ClickHouse HTTP {exc.code}: {details}") from exc
 
 
 def main() -> int:
@@ -53,7 +58,11 @@ def main() -> int:
             tip_amount Nullable(Float64), tolls_amount Nullable(Float64),
             improvement_surcharge Nullable(Float64), total_amount Nullable(Float64),
             congestion_surcharge Nullable(Float64), airport_fee Nullable(Float64)
-        ) ENGINE = MergeTree ORDER BY (source_month, pickup_datetime, pu_location_id)"""
+        ) ENGINE = MergeTree ORDER BY (
+            source_month,
+            ifNull(pickup_datetime, toDateTime64('1970-01-01 00:00:00', 6, 'UTC')),
+            ifNull(pu_location_id, 0)
+        )"""
     )
     ch_request(
         """CREATE TABLE IF NOT EXISTS silver.taxi_zone (
