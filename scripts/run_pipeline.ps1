@@ -2,7 +2,8 @@
 param(
     [string]$SourceDir = '',
     [switch]$DryRun,
-    [switch]$SkipPreflight
+    [switch]$SkipPreflight,
+    [switch]$Full
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,5 +38,39 @@ if ($LASTEXITCODE -ne 0) { throw 'Python ingestion failed. Read the manifest and
 
 Write-Host ''
 Write-Host 'Bronze ingestion gate passed.'
-Write-Host 'Next gates: build Iceberg Silver, run DQ/reconciliation, run dbt build/test, then refresh Power BI.'
+if ($Full) {
+    if ($DryRun) { throw '-Full cannot be combined with -DryRun.' }
+
+    Write-Host 'Step 2: build Silver Parquet and Iceberg table.'
+    & $python (Join-Path $project 'src\silver\build_silver.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Silver build failed.' }
+
+    Write-Host 'Step 3: run Silver data-quality gate.'
+    & $python (Join-Path $project 'src\quality\run_quality.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Data-quality gate failed.' }
+
+    Write-Host 'Step 4: load validated Silver into ClickHouse.'
+    & $python (Join-Path $project 'scripts\load_clickhouse.py') --replace
+    if ($LASTEXITCODE -ne 0) { throw 'ClickHouse load failed.' }
+
+    $dbt = Join-Path $project '.venv\Scripts\dbt.exe'
+    if (-not (Test-Path -LiteralPath $dbt)) {
+        throw "dbt was not found at $dbt. Install requirements.txt first."
+    }
+    Write-Host 'Step 5: build and test dbt Gold models.'
+    Push-Location (Join-Path $project 'dbt_nyc')
+    try {
+        & $dbt debug --profiles-dir .
+        if ($LASTEXITCODE -ne 0) { throw 'dbt debug failed.' }
+        & $dbt build --profiles-dir .
+        if ($LASTEXITCODE -ne 0) { throw 'dbt build failed.' }
+        & $dbt test --profiles-dir .
+        if ($LASTEXITCODE -ne 0) { throw 'dbt test failed.' }
+    } finally {
+        Pop-Location
+    }
+    Write-Host 'Full pipeline gate passed. Connect Power BI to ClickHouse gold tables.'
+} else {
+    Write-Host 'Next gates: build Iceberg Silver, run DQ/reconciliation, run dbt build/test, then refresh Power BI.'
+}
 Write-Host 'No Airbyte connection, HTTP file server or Airbyte job is required by this pipeline.'

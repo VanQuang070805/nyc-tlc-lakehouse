@@ -1,7 +1,7 @@
 # Operating runbook
 
 This is the short operational entry point. The detailed procedure is
-[`ingestion-python.md`](ingestion-python.md).
+[`end-to-end.md`](end-to-end.md); this file is the restart/recovery checklist.
 
 ## 1. Before the first run
 
@@ -78,7 +78,20 @@ Only after the Bronze gate passes:
 Airbyte setup, source HTTP server and Airbyte job IDs are intentionally not part
 of this run order.
 
-## 6. Stop conditions
+## 6. One-command full run
+
+After the Bronze gate is known to pass, the following command runs the remaining
+local stages in order: Silver, DQ, ClickHouse, dbt build and dbt test. It stops
+at the first failed gate. Do not use it before checking free disk space.
+
+```powershell
+.\scripts\run_pipeline.ps1 -SourceDir 'D:\DataPlatform\nyc-tlc-data\source' -Full
+```
+
+Equivalent individual commands, useful when debugging, are documented in
+[`end-to-end.md`](end-to-end.md).
+
+## 7. Stop conditions
 
 Stop when a month is missing, more than one lookup CSV exists, source checksum
 changes unexpectedly, MinIO/ClickHouse health fails, disk space is low, a

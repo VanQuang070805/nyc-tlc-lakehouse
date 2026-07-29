@@ -5,7 +5,9 @@ sources:
     schema: silver
     tables:
       - name: yellow_trips
-        description: Validated one-year Yellow Taxi trip data in Iceberg/serving layer.
+        description: Validated one-year Yellow Taxi trip data in the serving layer.
+      - name: taxi_zone
+        description: Validated taxi zone lookup loaded into ClickHouse serving.
 
 models:
   - name: stg_yellow_trips
@@ -22,3 +24,13 @@ models:
         tests: [not_null]
       - name: trip_count
         tests: [not_null]
+
+  - name: dim_zone
+    columns:
+      - name: location_id
+        tests: [not_null, unique]
+
+  - name: dim_date
+    columns:
+      - name: date_day
+        tests: [not_null, unique]

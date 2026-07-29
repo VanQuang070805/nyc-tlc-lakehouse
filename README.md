@@ -94,20 +94,26 @@ Import-Csv .\data\metadata\ingestion_manifest.csv |
 Gate Bronze là đủ 13 dòng và không có `failed`. Xem thêm hướng dẫn chi tiết
 tại [`docs/ingestion-python.md`](docs/ingestion-python.md).
 
+Hướng dẫn thao tác đầy đủ từ ingestion đến BI, bao gồm mã Python, input/output/gate,
+các URL cần mở và cách chạy từng task, nằm trong
+[`docs/end-to-end.md`](docs/end-to-end.md).
+
 ## 5. Cấu trúc repository
 
 - `config/`: source manifest, Iceberg config mẫu và inventory.
 - `data/`: mount points local; dữ liệu thật và metadata run bị Git ignore.
 - `ingestion/python/`: mô tả Python ingestion.
 - `scripts/ingest_landing.py`: chương trình upload idempotent vào Bronze.
-- `scripts/run_pipeline.ps1`: preflight -> inventory -> ingestion.
+- `scripts/run_pipeline.ps1`: preflight -> inventory -> ingestion; thêm `-Full`
+  để chạy tiếp Silver -> DQ -> ClickHouse -> dbt.
 - `scripts/start_services.ps1`: khởi động MinIO và ClickHouse nhẹ.
 - `src/silver/`: boundary cho Bronze -> Iceberg Silver.
 - `src/quality/`: DQ và reconciliation boundary.
 - `src/governance/`: contract, lineage và secrets rules.
 - `src/monitoring/`: run manifest và health evidence.
 - `dbt_nyc/`: dbt staging, marts, schema và tests.
-- `docs/`: architecture, contract, runbook, ingestion guide và sơ đồ.
+- `docs/`: architecture, contract, runbook, ingestion guide, end-to-end guide và
+  sơ đồ.
 - `powerbi/`: hướng dẫn semantic model và dashboard.
 - `tests/`: repository contract và ingestion tests.
 
@@ -134,13 +140,13 @@ thay thế có chủ đích.
 8. Tuần 8: Power BI, demo, báo cáo và vận hành.
 
 Input/output/gate của từng tuần nằm trong
-[`docs/ingestion-python.md`](docs/ingestion-python.md) và
+[`docs/end-to-end.md`](docs/end-to-end.md) và
 [`docs/runbook.md`](docs/runbook.md).
 
 ## 8. Trạng thái trung thực
 
-Python ingestion và các gate Bronze đã có executable implementation. Các phần
-Silver, DQ, serving, dbt và Power BI vẫn được giữ theo boundary của repo; chỉ
-được publish Gold sau khi từng bước có implementation và evidence tương ứng.
-Không coi việc object đã nằm trong MinIO là đồng nghĩa với việc toàn bộ
-lakehouse đã hoàn thành.
+Python ingestion, Silver, DQ, ClickHouse loader và dbt Gold đã có executable
+implementation trong repo. Power BI là thao tác cấu hình/thực thi trên máy
+người dùng theo [`powerbi/README.md`](powerbi/README.md). Không coi việc object
+đã nằm trong MinIO là đồng nghĩa với việc toàn bộ lakehouse đã hoàn thành; phải
+có Silver, DQ, serving, dbt và BI evidence.

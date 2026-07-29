@@ -30,7 +30,13 @@ def test_required_files_exist():
         'docs/data_contract.md',
         'dbt_nyc/dbt_project.yml',
         'scripts/ingest_landing.py',
+        'scripts/load_clickhouse.py',
         'docs/ingestion-python.md',
+        'docs/end-to-end.md',
+        'src/silver/build_silver.py',
+        'src/quality/run_quality.py',
+        'dbt_nyc/models/marts/dim_zone.sql',
+        'dbt_nyc/models/marts/dim_date.sql',
     ]
     for relative in required:
         assert (ROOT / relative).is_file(), relative
