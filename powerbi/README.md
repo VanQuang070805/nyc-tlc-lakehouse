@@ -50,12 +50,21 @@ Invoke-WebRequest -UseBasicParsing `
 
 Trong **Model view**, tạo các quan hệ sau:
 
-- `dim_date[date_day]` (1) -> `fct_daily_trips[trip_date]` (*) ; single direction.
-- `dim_zone[location_id]` (1) -> `fct_daily_trips[pickup_location_id]` (*) ;
+- `dim_date[date_sk]` (1) -> `fct_daily_trips[date_sk]` (*) ; single direction.
+- `dim_zone[zone_sk]` (1) -> `fct_daily_trips[pickup_zone_sk]` (*) ;
   single direction.
 - Nếu cần tên zone trả khách, tạo bản sao `dim_zone_dropoff` trong dbt hoặc
   dùng hai role-playing dimensions; không nối cùng một dimension theo hai
   đường mơ hồ.
+
+## Gold model note
+
+The lightweight dashboard should use `gold.fct_daily_trips` together with
+`gold.dim_date`, `gold.dim_zone`, `gold.dim_payment_type`,
+`gold.dim_rate_code` and `gold.dim_vendor`. The detailed `gold.fct_trips` view
+has one row per trip and should be used only for drill-through or DirectQuery;
+do not Import all 41 million rows on a low-disk machine. Filter
+`dim_date[is_2024_reporting_period] = 1` for the main 2024 report.
 
 ## 5. Measures DAX
 

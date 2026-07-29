@@ -20,17 +20,191 @@ models:
   - name: fct_daily_trips
     description: Daily analytical fact aggregated by pickup zone and source month.
     columns:
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: pickup_zone_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_sk
       - name: trip_date
         tests: [not_null]
       - name: trip_count
         tests: [not_null]
 
-  - name: dim_zone
+  - name: fct_trips
+    description: Transactional fact view at one row per Yellow Taxi trip.
     columns:
-      - name: location_id
+      - name: date_key
+        tests: [not_null]
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_sk
+      - name: pickup_zone_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_sk
+      - name: dropoff_zone_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_sk
+      - name: payment_type_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_payment_type')
+                field: payment_type_sk
+      - name: rate_code_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rate_code')
+                field: rate_code_sk
+      - name: vendor_sk
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vendor')
+                field: vendor_sk
+
+  - name: dim_zone
+    description: SCD Type 2 taxi zone dimension used in pickup and dropoff roles.
+    columns:
+      - name: zone_sk
         tests: [not_null, unique]
+      - name: location_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: valid_to
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
+      - name: version
+        tests: [not_null]
+      - name: record_hash
+        tests: [not_null]
 
   - name: dim_date
+    description: Shared calendar dimension for day, month, quarter and year reporting.
     columns:
+      - name: date_sk
+        tests: [not_null, unique]
       - name: date_day
         tests: [not_null, unique]
+      - name: date_key
+        tests: [not_null, unique]
+      - name: is_2024_reporting_period
+        tests: [not_null]
+
+  - name: dim_payment_type
+    description: SCD Type 2 payment type dimension derived from observed TLC codes.
+    columns:
+      - name: payment_type_sk
+        tests: [not_null, unique]
+      - name: payment_type_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: valid_to
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
+      - name: version
+        tests: [not_null]
+      - name: record_hash
+        tests: [not_null]
+
+  - name: dim_rate_code
+    description: SCD Type 2 rate code dimension derived from observed TLC codes.
+    columns:
+      - name: rate_code_sk
+        tests: [not_null, unique]
+      - name: rate_code_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: valid_to
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
+      - name: version
+        tests: [not_null]
+      - name: record_hash
+        tests: [not_null]
+
+  - name: dim_vendor
+    description: SCD Type 2 vendor dimension derived from observed vendor codes.
+    columns:
+      - name: vendor_sk
+        tests: [not_null, unique]
+      - name: vendor_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+      - name: valid_to
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
+      - name: version
+        tests: [not_null]
+      - name: record_hash
+        tests: [not_null]
+
+snapshots:
+  - name: snap_dim_zone
+    description: dbt snapshot source for SCD Type 2 taxi zone history.
+    columns:
+      - name: location_id
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [not_null]
+      - name: dbt_valid_from
+        tests: [not_null]
+  - name: snap_dim_payment_type
+    description: dbt snapshot source for SCD Type 2 payment history.
+    columns:
+      - name: payment_type_id
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [not_null]
+      - name: dbt_valid_from
+        tests: [not_null]
+  - name: snap_dim_rate_code
+    description: dbt snapshot source for SCD Type 2 rate history.
+    columns:
+      - name: rate_code_id
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [not_null]
+      - name: dbt_valid_from
+        tests: [not_null]
+  - name: snap_dim_vendor
+    description: dbt snapshot source for SCD Type 2 vendor history.
+    columns:
+      - name: vendor_id
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [not_null]
+      - name: dbt_valid_from
+        tests: [not_null]

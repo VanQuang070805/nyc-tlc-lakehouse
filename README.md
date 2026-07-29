@@ -214,6 +214,13 @@ preflight -> inventory -> Python Bronze -> Silver/Iceberg -> DQ
 -> ClickHouse serving -> dbt debug/build/test
 ```
 
+Gold hiện gồm `dim_date`, SCD2 `dim_zone`, SCD2 `dim_payment_type`, SCD2
+`dim_rate_code`, SCD2 `dim_vendor`, `fct_daily_trips` và view `fct_trips`.
+`dim_date` là Type 0; tất cả dimension nghiệp vụ đều giữ lịch sử Type 2.
+`fct_trips` giữ grain một
+dòng một chuyến nhưng là view để không nhân bản 41 triệu dòng xuống ổ đĩa.
+`dim_date.is_2024_reporting_period = 1` là bộ lọc chuẩn cho báo cáo năm 2024.
+
 Power BI không tự refresh. Sau khi lệnh trên pass, thực hiện kết nối ODBC,
 load Gold, tạo relationships/measures và refresh theo
 [`powerbi/README.md`](powerbi/README.md).
@@ -235,6 +242,7 @@ Nếu cần debug từng tầng, chạy riêng các script trong
 - `src/governance/`: contract, lineage và secrets rules.
 - `src/monitoring/`: run manifest và health evidence.
 - `dbt_nyc/`: dbt staging, marts, schema và tests.
+- `docs/gold-models.md`: grain, dimension và fact của lớp Gold.
 - `docs/`: architecture, contract, runbook, ingestion guide, end-to-end guide và
   sơ đồ.
 - `powerbi/`: hướng dẫn semantic model và dashboard.

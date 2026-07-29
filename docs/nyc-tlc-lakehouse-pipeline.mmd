@@ -5,7 +5,7 @@ flowchart LR
   P --> I["Apache Iceberg Silver\nsnapshots + schema + partitions"]
   I --> C["ClickHouse\nanalytical SQL serving"]
   C --> D["dbt Core\nmodels + tests + docs"]
-  D --> G["Gold\nfct_daily_trips + dimensions"]
+  D --> G["Gold\n5 dimensions + fct_daily_trips + fct_trips view"]
   G --> BI["Power BI\nsemantic model + dashboards"]
   Q["DQ + governance + monitoring\nmanifest + lineage + reconciliation"] -. controls .-> A
   Q -. controls .-> P

@@ -414,7 +414,9 @@ dbt test --profiles-dir .
 dbt docs generate --profiles-dir .
 ```
 
-`dbt build` tạo `stg_yellow_trips`, `fct_daily_trips`, `dim_zone` và `dim_date`.
+`dbt build` tạo staging, `dim_date`, bốn dimension SCD Type 2
+(`dim_zone`, `dim_payment_type`, `dim_rate_code`, `dim_vendor`),
+`fct_daily_trips` và view `fct_trips`.
 
 ### Kiểm tra Gold
 
@@ -424,6 +426,20 @@ curl.exe 'http://localhost:8123/?query=SELECT%20count()%20FROM%20gold.fct_daily_
 ```
 
 **Gate:** `dbt build` và `dbt test` đều pass.
+
+## Gold model contract after Task 7
+
+Task 7 now publishes five dimensions: `dim_date`, SCD2 `dim_zone`, SCD2
+`dim_payment_type`, SCD2 `dim_rate_code` and SCD2 `dim_vendor`. It also publishes the
+existing `fct_daily_trips` aggregate and the `fct_trips` transactional view.
+
+`fct_trips` has one row per trip and is intentionally a view because the
+machine has limited free disk space. For 2024 reports, filter
+`dim_date.is_2024_reporting_period = 1`. The complete grain and key mapping
+are documented in [`gold-models.md`](gold-models.md). Run
+`dbt snapshot --select snap_dim_zone snap_dim_payment_type snap_dim_rate_code snap_dim_vendor`
+when a zone, payment, rate or vendor reference changes; full `dbt build` also
+includes all four snapshots in the DAG.
 
 ## 8. Task 8 - Power BI
 
@@ -444,8 +460,8 @@ curl.exe 'http://localhost:8123/?query=SELECT%20count()%20FROM%20gold.fct_daily_
 4. Chọn `gold.fct_daily_trips`, `gold.dim_date`, `gold.dim_zone`.
 5. Chọn **Import**.
 6. Tạo relationships:
-   - `dim_date[date_day]` 1 -> * `fct_daily_trips[trip_date]`.
-   - `dim_zone[location_id]` 1 -> * `fct_daily_trips[pu_location_id]`.
+   - `dim_date[date_sk]` 1 -> * `fct_daily_trips[date_sk]`.
+   - `dim_zone[zone_sk]` 1 -> * `fct_daily_trips[pickup_zone_sk]`.
 
 ### Measures DAX
 
