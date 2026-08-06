@@ -19,6 +19,45 @@ Source files
   -> BI queries
 ```
 
+## 1.1 How to use this plan
+
+Run the phases strictly from top to bottom. Every phase has four things to
+record: **Input**, **Command**, **Output** and **Gate**. Do not start the next
+phase until its gate passes. The full rebuild is intentionally split into
+small checkpoints so a failure can be isolated without rebuilding everything.
+
+| Phase | Main responsibility | Storage/result |
+|---|---|---|
+| 0 | Freeze environment and create run ID | Local evidence only |
+| 1 | Inventory and validate source files | Source inventory |
+| 2 | Ingest immutable raw data | MinIO Bronze |
+| 3 | Clean, type and enrich records | MinIO Silver Iceberg |
+| 4 | Run data-quality and reconciliation gates | DQ report + pass/fail |
+| 5 | Build the Kimball star schema | dbt Gold compute views |
+| 6 | Publish validated Gold release | MinIO Gold Iceberg |
+| 7 | Expose Gold to the query engine | ClickHouse external views |
+| 8 | Collect evidence and certify BI | Run completion record |
+
+PowerShell commands in this document are run from the repository root unless
+the command is inside a `Push-Location` block. A command that changes MinIO or
+ClickHouse state is explicitly marked as mutating. Commands marked dry-run,
+inventory, parse or test are safe to repeat.
+
+## 1.2 Canonical entry points
+
+Use only these files for the rebuild; do not recreate the deleted Airbyte or
+legacy `src/` entry points:
+
+```text
+ingestion/python/ingest_landing.py       source -> MinIO Bronze
+processing/silver/build_silver.py        Bronze -> Silver Apache Iceberg
+validation/validate_silver_iceberg.py   Silver DQ/reconciliation gate
+dbt_nyc/                                 Silver -> Gold star schema SQL
+scripts/publish_gold_iceberg.py          dbt Gold -> MinIO Gold Iceberg
+scripts/register_minio_views.py          MinIO Iceberg -> ClickHouse views
+scripts/run_pipeline.ps1                 ordered end-to-end orchestration
+```
+
 The active Gold schema is:
 
 ```text
