@@ -1,12 +1,14 @@
 flowchart LR
-  S["NYC TLC: 12 monthly Parquet + taxi_zone.csv"] --> A["Python ingestion\n13 files\nchecksum + manifest + retry"]
-  A --> B["MinIO\nBronze / immutable objects"]
-  B --> P["PyArrow + PyIceberg\nstandardize + validate + write"]
+  S["NYC TLC: 12 Yellow Parquet\ntaxi_zone_lookup.csv"] --> A["Python ingestion\n13 files\nchecksum + manifest + retry"]
+  A --> B["MinIO Bronze\nbronze/nyc_tlc\ndirect verified immutable upload"]
+  B --> P["PyArrow + PyIceberg\nstandardize + null/range/dedup"]
   P --> I["Apache Iceberg Silver\nsnapshots + schema + partitions"]
-  I --> C["ClickHouse\nanalytical SQL serving"]
-  C --> D["dbt Core\nmodels + tests + docs"]
-  D --> G["Gold\n5 dimensions + fct_daily_trips + fct_trips view"]
-  G --> BI["Power BI\nsemantic model + dashboards"]
+  I --> C["ClickHouse external Silver views\nquery MinIO Iceberg"]
+  C --> D["dbt Core\ntemporary Gold staging + tests"]
+  D --> G["MinIO Gold Iceberg\nSCD2 dimensions + fact + aggregates"]
+  G --> V["ClickHouse external Gold views\nno Gold data parts"]
+  V --> BI["Power BI\nsemantic model + dashboards"]
+  D -.-> M["MinIO gold/manifest.json\nGold release pointer"]
   Q["DQ + governance + monitoring\nmanifest + lineage + reconciliation"] -. controls .-> A
   Q -. controls .-> P
   Q -. release gate .-> G
@@ -17,6 +19,6 @@ flowchart LR
   classDef control fill:#eceff1,stroke:#546e7a,color:#102a43
   class S source
   class A ingest
-  class B,P,I lake
-  class C,D,G,BI serve
+  class L,B,P,I lake
+  class C,D,G,V,BI,M serve
   class Q control

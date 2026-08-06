@@ -39,6 +39,7 @@ dbt_nyc/profiles.yml
 outputs/
 work_inspect/
 rendered_*/
+logs/
 node_modules/
 *.docx
 *.xlsx

@@ -1,54 +1,33 @@
-{{ config(materialized='table', order_by=['rate_code_id', 'valid_from']) }}
+{{ config(materialized='view') }}
 
-with snapshot_rows as (
+with members as (
+    select distinct
+        toInt32(rate_code_id) as rate_code_id,
+        multiIf(
+            rate_code_id = 1, 'Standard rate', rate_code_id = 2, 'JFK',
+            rate_code_id = 3, 'Newark', rate_code_id = 4, 'Nassau or Westchester',
+            rate_code_id = 5, 'Negotiated fare', rate_code_id = 6, 'Group ride',
+            rate_code_id = 99, 'Unknown code', 'Unknown code'
+        ) as rate_code_name
+    from {{ ref('stg_yellow_trips') }}
+    where rate_code_id is not null
+), scd_members as (
     select
-        toInt32(assumeNotNull(rate_code_id)) as rate_code_id,
-        rate_code_name,
-        dbt_scd_id,
-        dbt_valid_from,
-        dbt_valid_to,
-        row_number() over (
-            partition by rate_code_id
-            order by dbt_valid_from, dbt_scd_id
-        ) as version
-    from {{ ref('snap_dim_rate_code') }}
-),
-members as (
-    select
-        toUInt64(cityHash64(concat('rate|', toString(rate_code_id), '|', toString(dbt_scd_id)))) as rate_code_sk,
+        toInt32(row_number() over (order by rate_code_id)) as rate_code_sk,
         rate_code_id,
         rate_code_name,
-        if(
-            version = 1,
-            toDateTime64('1900-01-01 00:00:00', 6, 'UTC'),
-            toDateTime64(dbt_valid_from, 6, 'UTC')
-        ) as valid_from,
-        ifNull(
-            toDateTime64(dbt_valid_to, 6, 'UTC'),
-            toDateTime64('9999-12-31 23:59:59', 6, 'UTC')
-        ) as valid_to,
-        if(isNull(dbt_valid_to), 1, 0) as is_current,
-        toUInt32(version) as version,
-        toString(dbt_scd_id) as record_hash
-    from snapshot_rows
+        rate_code_name as rate_code_description,
+        toDateTime64('1900-01-01 00:00:00', 6, 'UTC') as effective_date,
+        toDateTime64('9999-12-31 23:59:59', 6, 'UTC') as expiry_date,
+        toBool(1) as is_current, now64(6, 'UTC') as created_date,
+        now64(6, 'UTC') as updated_date, 'nyc_tlc' as source_system
+    from members
 )
-select
-    toUInt64(0) as rate_code_sk,
-    toInt32(-1) as rate_code_id,
-    'Unknown' as rate_code_name,
-    toDateTime64('1900-01-01 00:00:00', 6, 'UTC') as valid_from,
-    toDateTime64('9999-12-31 23:59:59', 6, 'UTC') as valid_to,
-    toUInt8(1) as is_current,
-    toUInt32(0) as version,
-    'unknown' as record_hash
+select toInt32(0) as rate_code_sk, toInt32(-1) as rate_code_id,
+       'Unknown' as rate_code_name, 'Unknown' as rate_code_description,
+       toDateTime64('1900-01-01 00:00:00', 6, 'UTC') as effective_date,
+       toDateTime64('9999-12-31 23:59:59', 6, 'UTC') as expiry_date,
+       toBool(1) as is_current, now64(6, 'UTC') as created_date,
+       now64(6, 'UTC') as updated_date, 'system' as source_system
 union all
-select
-    rate_code_sk,
-    rate_code_id,
-    rate_code_name,
-    valid_from,
-    valid_to,
-    toUInt8(is_current),
-    version,
-    record_hash
-from members
+select * from scd_members

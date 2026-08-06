@@ -3,7 +3,10 @@ pandas
 s3fs
 boto3
 python-dotenv
+PyYAML
+duckdb
 pyiceberg[pyarrow,s3fs,sql-sqlite]
+clickhouse-connect
 dbt-core
 dbt-clickhouse
 pytest

@@ -13,7 +13,8 @@ def test_required_directories_exist():
         'ingestion/python',
         'dbt_nyc/models',
         'scripts',
-        'src',
+        'processing',
+        'validation',
     ]
     for relative in required:
         assert (ROOT / relative).is_dir(), relative
@@ -26,15 +27,15 @@ def test_required_files_exist():
         '.env.example',
         'docker-compose.yml',
         'config/source_manifest.example.csv',
+        'config/data_quality.yml',
+        'config/silver_transform.yml',
         'docs/architecture.md',
         'docs/data_contract.md',
         'dbt_nyc/dbt_project.yml',
-        'scripts/ingest_landing.py',
-        'scripts/load_clickhouse.py',
+        'ingestion/python/ingest_landing.py',
         'docs/ingestion-python.md',
         'docs/end-to-end.md',
-        'src/silver/build_silver.py',
-        'src/quality/run_quality.py',
+        'processing/silver/build_silver.py',
         'dbt_nyc/models/marts/dim_zone.sql',
         'dbt_nyc/models/marts/dim_date.sql',
     ]

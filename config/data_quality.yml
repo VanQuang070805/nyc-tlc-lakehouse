@@ -1,0 +1,56 @@
+version: 1
+
+silver:
+  directory: data/silver/latest
+  file_glob: 'yellow_trips_*.parquet'
+  expected_file_count: 12
+  expected_month_count: 12
+  required_columns:
+    - source_month
+    - source_file
+    - pipeline_run_id
+    - ingestion_ts
+    - source_checksum
+    - pickup_datetime
+    - dropoff_datetime
+    - pu_location_id
+    - do_location_id
+    - vendor_id
+    - passenger_count
+    - rate_code_id
+    - payment_type
+    - trip_distance
+    - fare_amount
+    - extra
+    - mta_tax
+    - tip_amount
+    - tolls_amount
+    - improvement_surcharge
+    - congestion_surcharge
+    - total_amount
+  required_not_null_columns:
+    - vendor_id
+    - pickup_datetime
+    - dropoff_datetime
+    - passenger_count
+    - trip_distance
+    - rate_code_id
+    - pu_location_id
+    - do_location_id
+    - payment_type
+    - fare_amount
+    - extra
+    - mta_tax
+    - tip_amount
+    - tolls_amount
+    - improvement_surcharge
+    - congestion_surcharge
+    - total_amount
+  thresholds:
+    max_null_rate: 0.0
+    max_negative_fare_rate: 0.03
+    max_negative_total_rate: 0.03
+    max_reversed_time_rate: 0.001
+
+report:
+  path: data/metadata/dq_report.json

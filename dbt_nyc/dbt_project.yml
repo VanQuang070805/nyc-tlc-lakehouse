@@ -15,7 +15,15 @@ clean-targets:
 
 models:
   nyc_tlc:
+    +meta:
+      owner: data-engineering
+      data_classification: public-open-data
     staging:
       +materialized: view
+      +tags: [silver, staging, iceberg]
     marts:
-      +materialized: table
+      # ClickHouse is a compute-only query engine in this project. Gold models
+      # are transient views and are published to MinIO as Iceberg tables by
+      # scripts/publish_gold_iceberg.py.
+      +materialized: view
+      +tags: [gold, kimball, iceberg]

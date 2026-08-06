@@ -156,7 +156,7 @@ hình. Nếu không đúng 12 Parquet hoặc thiếu lookup, dừng tại đây.
 ### 5.2 Dry-run bằng Python
 
 ```powershell
-.\.venv\Scripts\python.exe .\scripts\ingest_landing.py `
+.\.venv\Scripts\python.exe .\ingestion\python\ingest_landing.py `
   --source-dir 'D:\DataPlatform\nyc-tlc-data\source' `
   --bucket lakehouse `
   --prefix 'bronze/nyc_tlc' `
@@ -175,7 +175,7 @@ trên MinIO.
 Sau khi dry-run pass, chạy đúng lệnh sau tại root repo:
 
 ```powershell
-.\.venv\Scripts\python.exe .\scripts\ingest_landing.py `
+.\.venv\Scripts\python.exe .\ingestion\python\ingest_landing.py `
   --source-dir 'D:\DataPlatform\nyc-tlc-data\source' `
   --bucket lakehouse `
   --prefix 'bronze/nyc_tlc'
@@ -244,7 +244,7 @@ bị khóa), rồi chạy lại lệnh ingestion. File thành công sẽ là
 `--force` chỉ dùng khi đã xác nhận file nguồn thực sự được thay thế:
 
 ```powershell
-.\.venv\Scripts\python.exe .\scripts\ingest_landing.py `
+.\.venv\Scripts\python.exe .\ingestion\python\ingest_landing.py `
   --source-dir 'D:\DataPlatform\nyc-tlc-data\source' --force
 ```
 
@@ -298,4 +298,3 @@ Các bước đó không bị thay đổi bởi việc Airbyte được thay b�
 Mỗi tuần phải lưu input, output, lệnh đã chạy, thời điểm, số dòng và lỗi. Đây
 là bằng chứng giúp giải thích pipeline như một báo cáo dự án chứ không chỉ là
 một thư mục chứa file.
-

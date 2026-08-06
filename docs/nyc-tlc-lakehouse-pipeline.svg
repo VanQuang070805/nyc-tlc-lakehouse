@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="720" viewBox="0 0 1600 720" role="img" aria-labelledby="title desc">
+  <title id="title">NYC TLC Yellow Taxi lakehouse pipeline</title>
+  <desc id="desc">Source files flow through MinIO Apache Iceberg Bronze and Silver, dbt compute-only views, MinIO Iceberg Gold, ClickHouse external views, then Power BI.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#334155"/></marker>
+    <style>
+      .box { rx: 16; stroke-width: 3; }
+      .title { font: 700 24px Arial, sans-serif; fill: #0f172a; }
+      .body { font: 18px Arial, sans-serif; fill: #334155; }
+      .small { font: 15px Arial, sans-serif; fill: #475569; }
+      .arrow { stroke: #334155; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="720" fill="#f8fafc"/>
+  <text x="800" y="48" text-anchor="middle" class="title" font-size="32">NYC TLC Lakehouse — Yellow Taxi 2024</text>
+
+  <rect x="35" y="170" width="205" height="260" class="box" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="137" y="210" text-anchor="middle" class="title">SOURCE</text>
+  <text x="137" y="250" text-anchor="middle" class="body">12 Parquet files</text>
+  <text x="137" y="280" text-anchor="middle" class="body">Yellow Taxi only</text>
+  <text x="137" y="325" text-anchor="middle" class="body">taxi_zone_lookup.csv</text>
+  <text x="137" y="385" text-anchor="middle" class="small">D:\DataPlatform\nyc-tlc-data\source</text>
+
+  <rect x="285" y="125" width="230" height="350" class="box" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="400" y="170" text-anchor="middle" class="title">PYTHON INGESTION</text>
+  <text x="400" y="220" text-anchor="middle" class="body">inventory + checksum</text>
+  <text x="400" y="255" text-anchor="middle" class="body">retry + manifest</text>
+  <text x="400" y="310" text-anchor="middle" class="body">source → Bronze</text>
+  <text x="400" y="345" text-anchor="middle" class="body">direct upload + checksum</text>
+  <text x="400" y="415" text-anchor="middle" class="small">boto3 / S3 API :9000</text>
+
+  <rect x="565" y="100" width="305" height="400" class="box" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="717" y="145" text-anchor="middle" class="title">MINIO / lakehouse</text>
+  <rect x="600" y="205" width="235" height="90" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="717" y="240" text-anchor="middle" class="title" font-size="20">BRONZE</text>
+  <text x="717" y="267" text-anchor="middle" class="small">bronze/nyc_tlc</text>
+  <text x="717" y="287" text-anchor="middle" class="small">direct immutable upload</text>
+  <rect x="600" y="355" width="235" height="95" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="717" y="388" text-anchor="middle" class="title" font-size="20">SILVER</text>
+  <text x="717" y="415" text-anchor="middle" class="small">Iceberg + clean Parquet</text>
+  <text x="717" y="438" text-anchor="middle" class="small">silver.tlc_trips</text>
+
+  <rect x="920" y="140" width="265" height="320" class="box" fill="#f3e8ff" stroke="#9333ea"/>
+  <text x="1052" y="185" text-anchor="middle" class="title">CLICKHOUSE</text>
+  <text x="1052" y="220" text-anchor="middle" class="body">validated Silver serving</text>
+  <text x="1052" y="260" text-anchor="middle" class="body">dbt source</text>
+  <text x="1052" y="315" text-anchor="middle" class="body">External Iceberg Gold views</text>
+  <text x="1052" y="350" text-anchor="middle" class="small">fact_trip + dimensions</text>
+  <text x="1052" y="380" text-anchor="middle" class="small">HTTP :8123 / ODBC :9002</text>
+
+  <rect x="1235" y="140" width="210" height="320" class="box" fill="#fce7f3" stroke="#db2777"/>
+  <text x="1340" y="185" text-anchor="middle" class="title">dbt GOLD</text>
+  <text x="1340" y="230" text-anchor="middle" class="body">SCD2 dimensions</text>
+  <text x="1340" y="265" text-anchor="middle" class="body">fact + aggregates</text>
+  <text x="1340" y="300" text-anchor="middle" class="body">tests + relationships</text>
+  <text x="1340" y="360" text-anchor="middle" class="small">gold/manifest.json</text>
+  <text x="1340" y="385" text-anchor="middle" class="small">audit pointer in MinIO</text>
+
+  <rect x="1490" y="205" width="90" height="150" class="box" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="1535" y="255" text-anchor="middle" class="title" font-size="18">POWER</text>
+  <text x="1535" y="285" text-anchor="middle" class="title" font-size="18">BI</text>
+  <text x="1535" y="325" text-anchor="middle" class="small">ODBC</text>
+
+  <path d="M240 300 H285" class="arrow"/>
+  <path d="M515 300 H565" class="arrow"/>
+  <path d="M717 295 V355" class="arrow"/>
+  <path d="M870 402 H920" class="arrow"/>
+  <path d="M1185 300 H1235" class="arrow"/>
+  <path d="M1445 300 H1490" class="arrow"/>
+  <text x="800" y="635" text-anchor="middle" class="small">Release gates: 13-source manifest → Silver DQ → ClickHouse reconciliation → dbt build/test</text>
+</svg>

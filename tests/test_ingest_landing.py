@@ -1,8 +1,9 @@
 from pathlib import Path
 
 import pytest
+from botocore.exceptions import ClientError
 
-from scripts.ingest_landing import discover_sources, sha256_file
+from ingestion.python.ingest_landing import discover_sources, process_file, sha256_file
 
 
 def make_sources(tmp_path: Path, year: str = "2024") -> Path:
@@ -32,3 +33,61 @@ def test_sha256_is_stable(tmp_path: Path):
     path = tmp_path / "sample.txt"
     path.write_bytes(b"hello")
     assert sha256_file(path) == "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+
+
+class FakeS3:
+    def __init__(self):
+        self.objects = {}
+        self.operations = []
+
+    def head_object(self, Bucket, Key):
+        if Key not in self.objects:
+            raise ClientError({"Error": {"Code": "404"}}, "HeadObject")
+        return self.objects[Key]
+
+    def upload_file(self, filename, Bucket, Key, ExtraArgs):
+        payload = Path(filename).read_bytes()
+        self.operations.append(("upload_file", Key))
+        self.objects[Key] = {
+            "ContentLength": len(payload),
+            "Metadata": {key.lower(): value for key, value in ExtraArgs["Metadata"].items()},
+        }
+
+def test_ingestion_uploads_directly_to_bronze(tmp_path: Path):
+    path = tmp_path / "yellow_tripdata_2024-01.parquet"
+    path.write_bytes(b"sample")
+    fake = FakeS3()
+
+    record = process_file(
+        s3=fake,
+        bucket="lakehouse",
+        bronze_prefix="bronze/nyc_tlc",
+        source_month="2024-01",
+        path=path,
+        source_type="parquet",
+        run_id="test-run",
+        ingestion_ts="2026-01-01T00:00:00Z",
+        dry_run=False,
+        force=False,
+    )
+
+    assert record["status"] == "uploaded"
+    assert record["bronze_status"] == "uploaded"
+    assert fake.operations == [
+        ("upload_file", "bronze/nyc_tlc/yellow_tripdata_2024-01.parquet"),
+    ]
+
+    second = process_file(
+        s3=fake,
+        bucket="lakehouse",
+        bronze_prefix="bronze/nyc_tlc",
+        source_month="2024-01",
+        path=path,
+        source_type="parquet",
+        run_id="test-run-2",
+        ingestion_ts="2026-01-01T00:00:00Z",
+        dry_run=False,
+        force=False,
+    )
+    assert second["status"] == "skipped_existing"
+    assert len(fake.operations) == 1

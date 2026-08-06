@@ -34,7 +34,7 @@ Pilot and validate first:
 
 ```powershell
 .\scripts\inventory_sources.ps1 -SourceDir 'D:\DataPlatform\nyc-tlc-data\source'
-.\.venv\Scripts\python.exe .\scripts\ingest_landing.py `
+.\.venv\Scripts\python.exe .\ingestion\python\ingest_landing.py `
   --source-dir 'D:\DataPlatform\nyc-tlc-data\source' `
   --dry-run
 ```
@@ -42,7 +42,7 @@ Pilot and validate first:
 Then upload:
 
 ```powershell
-.\.venv\Scripts\python.exe .\scripts\ingest_landing.py `
+.\.venv\Scripts\python.exe .\ingestion\python\ingest_landing.py `
   --source-dir 'D:\DataPlatform\nyc-tlc-data\source'
 ```
 

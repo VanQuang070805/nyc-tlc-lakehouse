@@ -1,0 +1,58 @@
+version: 1
+
+silver:
+  # Silver is the cleaned and typed analytical contract. Bronze remains raw.
+  preserve_nulls: false
+  clean_nulls: true
+  required_not_null_columns:
+    - pickup_datetime
+    - dropoff_datetime
+    - passenger_count
+    - trip_distance
+    - pu_location_id
+    - do_location_id
+  outlier_rules:
+    passenger_count: [1, 10]
+    trip_distance: [0.000001, 200]
+    fare_amount: [0, 1000]
+    total_amount: [0, 2000]
+  date_range:
+    pickup_column: pickup_datetime
+    start_inclusive: '2023-12-31T00:00:00'
+    end_exclusive: '2025-01-01T00:00:00'
+  temporal_rule:
+    pickup_column: pickup_datetime
+    dropoff_column: dropoff_datetime
+    require_pickup_before_dropoff: true
+  non_negative_columns:
+    - fare_amount
+    - extra
+    - mta_tax
+    - tip_amount
+    - tolls_amount
+    - improvement_surcharge
+    - total_amount
+    - congestion_surcharge
+  deduplicate_exact_rows: true
+  drop_source_columns:
+    - store_and_fwd_flag
+    - Airport_fee
+  parquet_compression: zstd
+  column_mapping:
+    VendorID: vendor_id
+    tpep_pickup_datetime: pickup_datetime
+    tpep_dropoff_datetime: dropoff_datetime
+    passenger_count: passenger_count
+    trip_distance: trip_distance
+    RatecodeID: rate_code_id
+    PULocationID: pu_location_id
+    DOLocationID: do_location_id
+    payment_type: payment_type
+    fare_amount: fare_amount
+    extra: extra
+    mta_tax: mta_tax
+    tip_amount: tip_amount
+    tolls_amount: tolls_amount
+    improvement_surcharge: improvement_surcharge
+    total_amount: total_amount
+    congestion_surcharge: congestion_surcharge

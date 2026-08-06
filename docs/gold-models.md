@@ -1,115 +1,71 @@
 # Gold star schema
 
+Gold is a Kimball star schema published as Apache Iceberg tables in MinIO.
+ClickHouse exposes those tables as external query views and does not persist a
+second copy of the data.
+
 ## Grain
 
-The business process is one Yellow Taxi trip. The transactional fact view
-`gold.fct_trips` has exactly one row per source trip. The aggregate table
-`gold.fct_daily_trips` remains available for lightweight dashboards and keeps
-the existing daily aggregate contract.
+`fact_trip` has one row for one cleaned Yellow Taxi trip. Silver has already
+standardized names and types, removed the notebook-defined invalid rows,
+removed exact duplicates, removed `store_and_fwd_flag` and `Airport_fee`, and
+joined the four-column TLC lookup to both location IDs. No latitude or
+longitude is created or stored.
 
-`source_month` is technical lineage and partition metadata. It is not the
-business time dimension. Reporting time comes from `pickup_datetime` through
-`gold.dim_date`.
+## Tables
 
-## Dimensions
+| Table | Business key | Surrogate key | SCD |
+|---|---|---|---|
+| `dim_date` | `date_key` | `date_sk` | Type 0, generated through 2030-12-31 |
+| `dim_zone` | `location_id` | `zone_sk` | Type 2 |
+| `dim_vendor` | `vendor_id` | `vendor_sk` | Type 2 |
+| `dim_rate_code` | `rate_code_id` | `rate_code_sk` | Type 2 |
+| `dim_payment` | `payment_type_id` | `payment_sk` | Type 2 |
+| `fact_trip` | `trip_id` | `trip_id` | Transaction fact |
 
-| Model | Grain | Main role |
-| --- | --- | --- |
-| `dim_date` | One row per date present in the fact | Day/month/quarter/year hierarchy |
-| `dim_zone` | One row per TLC location version | Pickup and dropoff role-playing dimension |
-| `dim_payment_type` | One row per payment-code version | Payment mix and revenue analysis |
-| `dim_rate_code` | One row per rate-code version | Rate and fare analysis |
-| `dim_vendor` | One row per vendor-code version | Vendor comparison |
+All surrogate keys are `Int32`. Unknown dimension members use surrogate key
+`0`, allowing the fact to remain referentially complete even if a future
+source contains an unmapped business key.
 
-Every dimension separates its generated surrogate key from the source
-business key:
+## SCD Type 2 contract
 
-| Dimension | Surrogate key | Business key |
-| --- | --- | --- |
-| `dim_date` | `date_sk` | `date_key` / `date_day` |
-| `dim_zone` | `zone_sk` | `location_id` |
-| `dim_payment_type` | `payment_type_sk` | `payment_type_id` |
-| `dim_rate_code` | `rate_code_sk` | `rate_code_id` |
-| `dim_vendor` | `vendor_sk` | `vendor_id` |
+Every business dimension contains its surrogate key, business key,
+`effective_date`, `expiry_date`, `is_current`, `created_date`, `updated_date`
+and `source_system`. A changed descriptive value must close the current row
+and open a new row; the previous row is never overwritten. The current static
+2024 source produces one current version per business key.
 
-Surrogate key `0` is the `Unknown` member in every dimension. Facts use only
-surrogate keys for relationships; the source business codes remain in the
-dimensions for traceability and reporting.
-
-## SCD Type 2 for business dimensions
-
-All dimensions except `dim_date` use SCD Type 2. The dbt snapshots are
-`snap_dim_zone`, `snap_dim_payment_type`, `snap_dim_rate_code` and
-`snap_dim_vendor`. A change to a tracked descriptive attribute creates a new
-version while the previous version remains queryable. The dimensions contain
-the following SCD columns in addition to their business attributes:
+## Fact relationships
 
 ```text
-<dimension>_sk
-<business_key>
-<descriptive_attributes>
-valid_from
-valid_to
-is_current
-version
-record_hash
+dim_date.date_sk            1 ─── * fact_trip.pickup_date_sk
+dim_date.date_sk            1 ─── * fact_trip.dropoff_date_sk
+dim_zone.zone_sk            1 ─── * fact_trip.pickup_zone_sk
+dim_zone.zone_sk            1 ─── * fact_trip.dropoff_zone_sk
+dim_vendor.vendor_sk        1 ─── * fact_trip.vendor_sk
+dim_rate_code.rate_code_sk  1 ─── * fact_trip.rate_code_sk
+dim_payment.payment_sk      1 ─── * fact_trip.payment_sk
 ```
 
-The surrogate key is unique per business-key version. The business key is
-intentionally not unique in the physical dimension because multiple historical
-versions are allowed. The initial run creates one current version per observed
-business key. Future lookup or code-description changes are captured by
-running `dbt snapshot`; the fact view resolves the correct version using
-`ingestion_ts` and ClickHouse `ASOF LEFT JOIN`.
+`pickup_zone_sk` and `dropoff_zone_sk` are two role-playing relationships to
+the same `dim_zone`; separate physical pickup/dropoff dimensions are not
+needed. Similarly, the two date keys are role-playing relationships to the
+same `dim_date`.
 
-`dim_date` is Type 0 because calendar attributes do not change. Payment,
-rate and vendor code descriptions are therefore also historized, even though
-the current source has only one version for each observed code. The current
-source does not provide official effective dates, so snapshot time is used as
-the change boundary. If the data provider later supplies effective dates, the
-snapshot/model should use those dates instead.
+## Measures
 
-The date dimension contains `is_2024_reporting_period`. Use that flag for the
-main 2024 report. A few source timestamps fall outside 2024; retaining their
-dates prevents orphan date keys and makes the anomaly visible instead of
-silently discarding rows.
+The additive measures are `trip_distance`, `fare_amount`, `extra`, `mta_tax`,
+`tip_amount`, `tolls_amount`, `improvement_surcharge`,
+`congestion_surcharge` and `total_amount`. `passenger_count` can be summed as
+a trip-level reported count, but averages and ratios should use explicit
+business definitions. Datetimes and dimension keys are not measures.
 
-## Facts
+## Publication order
 
-### `gold.fct_trips`
-
-This is a view, deliberately chosen because the machine currently has very
-little free disk space. It exposes the foreign keys and additive measures:
-
-```text
-date_sk
-pickup_zone_sk
-dropoff_zone_sk
-payment_type_sk
-rate_code_sk
-vendor_sk
-passenger_count
-trip_distance
-fare_amount
-tip_amount
-tolls_amount
-total_amount
-duration_minutes
-```
-
-### `gold.fct_daily_trips`
-
-This is the existing aggregate table used for dashboard performance. Its
-current contract is preserved so existing Power BI work is not broken. A
-future rebuild can add dropoff, payment, rate and vendor grouping after the
-machine has enough free space for the larger aggregate.
-
-## Validation gates
-
-The deployment is accepted only when:
-
-- every dimension key is non-null and unique;
-- `dim_date` covers the dates present in the fact;
-- `count(gold.fct_trips)` equals the validated Silver row count;
-- `sum(gold.fct_daily_trips.trip_count)` equals the same row count;
-- `dbt build` and `dbt test` pass.
+1. Build and validate Silver Iceberg in MinIO.
+2. Register Silver as ClickHouse external views.
+3. Run dbt views for the five dimensions and `fact_trip`.
+4. Run dbt relationship, uniqueness and not-null tests.
+5. Publish exactly the six Gold tables to the staged Iceberg namespace.
+6. Promote the staged namespace and mount the six promoted tables in
+   ClickHouse.
