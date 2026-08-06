@@ -27,7 +27,9 @@ from botocore.exceptions import ClientError
 from dotenv import load_dotenv
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# File is stored at <repo>/ingestion/python/ingest_landing.py.
+# The repository root is therefore two levels above the script directory.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "data" / "source"
 DEFAULT_MANIFEST = PROJECT_ROOT / "data" / "metadata" / "ingestion_manifest.csv"
 MONTH_PATTERN = re.compile(
