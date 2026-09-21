@@ -11,6 +11,7 @@ __pycache__/
 # dbt generated files
 dbt/target/
 dbt/logs/
+dbt/.user.yml
 
 # Local generated artifacts
 airflow/logs/
