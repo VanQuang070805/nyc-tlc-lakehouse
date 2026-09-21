@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1200" viewBox="0 0 1900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Olist Local Lakehouse End-to-End Pipeline</title>
+  <desc id="desc">Sketch of the Olist local lakehouse pipeline from Kaggle CSV through Airflow, MinIO, Iceberg Bronze and Silver, DuckDB and dbt, Gold star schema and Power BI.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#294b72"/>
+    </marker>
+    <style>
+      .title { font: 700 46px 'Segoe Print','Comic Sans MS',cursive; fill:#193758; }
+      .subtitle { font: 21px 'Segoe UI',sans-serif; fill:#55708d; }
+      .section { font: 700 27px 'Segoe Print','Comic Sans MS',cursive; fill:#243d5b; }
+      .head { font: 700 24px 'Segoe UI',sans-serif; fill:#163453; }
+      .body { font: 17px 'Segoe UI',sans-serif; fill:#496683; }
+      .tiny { font: 15px 'Segoe UI',sans-serif; fill:#496683; }
+      .frame { stroke:#466383; stroke-width:3; stroke-dasharray:11 9; fill:none; stroke-linecap:round; }
+      .node { stroke:#31577e; stroke-width:3; }
+      .flow { fill:none; stroke:#294b72; stroke-width:4; marker-end:url(#arrow); stroke-linecap:round; }
+      .control { fill:none; stroke:#7d43ca; stroke-width:3.5; stroke-dasharray:9 8; marker-end:url(#arrow); stroke-linecap:round; }
+      .label { font:700 17px 'Segoe UI',sans-serif; fill:#294b72; }
+    </style>
+  </defs>
+
+  <rect width="1900" height="1200" fill="#fcfbf7"/>
+  <text x="65" y="70" class="title">Olist Local Lakehouse — End-to-End Pipeline</text>
+  <text x="67" y="108" class="subtitle">One fact Star Schema · MinIO + Apache Iceberg + DuckDB + dbt + Airflow</text>
+
+  <!-- Main data plane -->
+  <rect x="45" y="155" width="1810" height="525" rx="30" class="frame" fill="#edf6ff"/>
+  <text x="75" y="200" class="section">Data plane — Medallion architecture</text>
+
+  <!-- Source -->
+  <rect x="75" y="270" width="220" height="270" rx="24" class="node" fill="#ffe0bb"/>
+  <circle cx="115" cy="315" r="22" fill="#e56d00"/>
+  <text x="108" y="323" font-family="Segoe UI" font-size="19" font-weight="700" fill="white">K</text>
+  <text x="150" y="322" class="head">Kaggle Olist</text>
+  <text x="100" y="365" class="body">9 CSV source files</text>
+  <text x="100" y="397" class="tiny">orders · items · payments</text>
+  <text x="100" y="425" class="tiny">customers · products</text>
+  <text x="100" y="453" class="tiny">sellers · reviews</text>
+  <text x="100" y="494" class="body">~126 MB raw</text>
+
+  <!-- Landing -->
+  <rect x="340" y="270" width="220" height="270" rx="24" class="node" fill="#c9eafb"/>
+  <circle cx="380" cy="315" r="22" fill="#1685b8"/>
+  <text x="373" y="323" font-family="Segoe UI" font-size="19" font-weight="700" fill="white">M</text>
+  <text x="415" y="322" class="head">MinIO Landing</text>
+  <text x="365" y="365" class="body">Raw CSV immutable</text>
+  <text x="365" y="397" class="tiny">source=olist/</text>
+  <text x="365" y="425" class="tiny">extraction_date=...</text>
+  <text x="365" y="453" class="tiny">manifest + checksum</text>
+  <text x="365" y="494" class="body">Replayable input</text>
+
+  <!-- Bronze -->
+  <rect x="605" y="270" width="220" height="270" rx="24" class="node" fill="#d7e6ff"/>
+  <circle cx="645" cy="315" r="22" fill="#af6a26"/>
+  <text x="638" y="323" font-family="Segoe UI" font-size="19" font-weight="700" fill="white">B</text>
+  <text x="680" y="322" class="head">Bronze</text>
+  <text x="630" y="365" class="body">Iceberg tables</text>
+  <text x="630" y="397" class="tiny">source-shaped columns</text>
+  <text x="630" y="425" class="tiny">raw values preserved</text>
+  <text x="630" y="453" class="tiny">ingestion metadata</text>
+  <text x="630" y="494" class="body">MinIO warehouse/bronze</text>
+
+  <!-- Silver -->
+  <rect x="870" y="270" width="220" height="270" rx="24" class="node" fill="#d7e6ff"/>
+  <circle cx="910" cy="315" r="22" fill="#5179df"/>
+  <text x="903" y="323" font-family="Segoe UI" font-size="19" font-weight="700" fill="white">S</text>
+  <text x="945" y="322" class="head">Silver</text>
+  <text x="895" y="365" class="body">Clean Iceberg tables</text>
+  <text x="895" y="397" class="tiny">typed timestamps/numbers</text>
+  <text x="895" y="425" class="tiny">deduplicated + validated</text>
+  <text x="895" y="453" class="tiny">joins and derived fields</text>
+  <text x="895" y="494" class="body">MinIO warehouse/silver</text>
+
+  <!-- Gold -->
+  <rect x="1135" y="245" width="330" height="320" rx="24" class="node" fill="#bde1d8"/>
+  <circle cx="1175" cy="292" r="22" fill="#108a9d"/>
+  <text x="1168" y="300" font-family="Segoe UI" font-size="19" font-weight="700" fill="white">G</text>
+  <text x="1210" y="299" class="head">Gold — Star Schema</text>
+  <text x="1160" y="345" class="body">Dimensions:</text>
+  <text x="1160" y="372" class="tiny">dim_date · dim_customer</text>
+  <text x="1160" y="398" class="tiny">dim_product · dim_seller</text>
+  <text x="1160" y="424" class="tiny">dim_order_status</text>
+  <text x="1160" y="463" class="body">One fact:</text>
+  <text x="1160" y="490" class="tiny">fact_order_item</text>
+  <text x="1160" y="518" class="tiny">grain: order_id + order_item_id</text>
+  <text x="1160" y="546" class="body">MinIO warehouse/gold</text>
+
+  <!-- Serving -->
+  <rect x="1510" y="270" width="300" height="270" rx="24" class="node" fill="#ccead2"/>
+  <circle cx="1550" cy="315" r="22" fill="#317456"/>
+  <text x="1539" y="323" font-family="Segoe UI" font-size="16" font-weight="700" fill="white">BI</text>
+  <text x="1590" y="322" class="head">Analytics</text>
+  <text x="1540" y="365" class="body">Power BI dashboard</text>
+  <text x="1540" y="397" class="tiny">sales and revenue</text>
+  <text x="1540" y="425" class="tiny">products and sellers</text>
+  <text x="1540" y="453" class="tiny">delivery performance</text>
+  <text x="1540" y="494" class="body">DuckDB SQL analysis</text>
+
+  <!-- Main arrows -->
+  <path d="M295 405 L335 405" class="flow"/>
+  <path d="M560 405 L600 405" class="flow"/>
+  <path d="M825 405 L865 405" class="flow"/>
+  <path d="M1090 405 L1130 405" class="flow"/>
+  <path d="M1465 405 L1505 405" class="flow"/>
+  <text x="300" y="385" class="label">ingest</text>
+  <text x="565" y="385" class="label">load</text>
+  <text x="830" y="385" class="label">clean</text>
+  <text x="1095" y="385" class="label">model</text>
+  <text x="1470" y="385" class="label">serve</text>
+
+  <!-- Control plane -->
+  <rect x="45" y="735" width="1810" height="350" rx="30" class="frame" fill="#fff8d9"/>
+  <text x="75" y="780" class="section">Control plane — orchestration, compute, quality and metadata</text>
+
+  <rect x="100" y="830" width="280" height="120" rx="22" class="node" fill="#ffdc62"/>
+  <circle cx="140" cy="886" r="22" fill="#e8751a"/>
+  <text x="132" y="894" font-family="Segoe UI" font-size="18" font-weight="700" fill="white">A</text>
+  <text x="180" y="884" class="head">Airflow</text>
+  <text x="180" y="916" class="tiny">schedule · retry · logs</text>
+
+  <rect x="445" y="830" width="300" height="120" rx="22" class="node" fill="#f4d8dc"/>
+  <circle cx="485" cy="886" r="22" fill="#8d4e5b"/>
+  <text x="478" y="894" font-family="Segoe UI" font-size="18" font-weight="700" fill="white">D</text>
+  <text x="525" y="884" class="head">DuckDB + dbt</text>
+  <text x="525" y="916" class="tiny">SQL transform · models · tests</text>
+
+  <rect x="810" y="830" width="320" height="120" rx="22" class="node" fill="#e0d5fa"/>
+  <circle cx="850" cy="886" r="22" fill="#7147b2"/>
+  <text x="843" y="894" font-family="Segoe UI" font-size="17" font-weight="700" fill="white">I</text>
+  <text x="890" y="884" class="head">Iceberg Catalog</text>
+  <text x="890" y="916" class="tiny">table metadata · snapshots</text>
+
+  <rect x="1195" y="830" width="300" height="120" rx="22" class="node" fill="#fff0b0"/>
+  <circle cx="1235" cy="886" r="22" fill="#bf8b2e"/>
+  <text x="1228" y="894" font-family="Segoe UI" font-size="17" font-weight="700" fill="white">Q</text>
+  <text x="1275" y="884" class="head">Data Quality</text>
+  <text x="1275" y="916" class="tiny">dbt tests · row counts</text>
+
+  <rect x="1560" y="830" width="220" height="120" rx="22" class="node" fill="#d8e9f8"/>
+  <circle cx="1600" cy="886" r="22" fill="#497da9"/>
+  <text x="1593" y="894" font-family="Segoe UI" font-size="17" font-weight="700" fill="white">A</text>
+  <text x="1640" y="884" class="head">Audit</text>
+  <text x="1640" y="916" class="tiny">manifest · status</text>
+
+  <!-- Control arrows -->
+  <path d="M240 830 C240 700, 370 635, 450 545" class="control"/>
+  <path d="M590 830 C650 700, 740 635, 920 545" class="control"/>
+  <path d="M970 830 C1050 700, 1120 640, 1280 565" class="control"/>
+  <path d="M1345 830 C1345 700, 1390 635, 1390 565" class="control"/>
+  <path d="M1670 830 C1670 705, 1670 640, 1670 545" class="control"/>
+
+  <rect x="250" y="1000" width="1400" height="55" rx="17" fill="#ffffff" stroke="#91a7c1" stroke-width="2"/>
+  <text x="285" y="1035" class="body">MinIO stores files · Iceberg manages tables · DuckDB/dbt transforms · Airflow orchestrates · Gold serves BI</text>
+</svg>

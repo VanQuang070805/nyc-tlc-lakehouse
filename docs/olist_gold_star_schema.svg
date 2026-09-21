@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1110" viewBox="0 0 1600 1110" role="img" aria-labelledby="title desc">
+  <title id="title">Olist Gold Layer Star Schema</title>
+  <desc id="desc">One fact table named fact_order_item connected to dim_date, dim_customer, dim_product, dim_seller and dim_order_status.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#365a8c"/></marker>
+    <style>
+      .page-title{font:700 34px 'Segoe UI Variable Display','Segoe UI',Arial,sans-serif;fill:#102342}
+      .subtitle{font:italic 17px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#5d6f88}
+      .table-title{font:700 20px 'Segoe UI Variable Display','Segoe UI',Arial,sans-serif;fill:#fff}
+      .table-subtitle{font:600 12px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#dce8f8}
+      .field{font:13px 'Cascadia Mono','Consolas',monospace;fill:#263c59}
+      .field-strong{font:700 13px 'Cascadia Mono','Consolas',monospace;fill:#162d4d}
+      .measure{font:12px 'Cascadia Mono','Consolas',monospace;fill:#263c59}
+      .datatype{font:700 11.5px 'Cascadia Mono','Consolas',monospace;fill:#6c50b7}
+      .label{font:700 12px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#fff}
+      .relation{font:600 12px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#365a8c}
+      .note-title{font:700 15px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#173565}
+      .note{font:13px 'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;fill:#445775}
+      .dim-card{fill:#fff;stroke:#79a7db;stroke-width:1.8}
+      .fact-card{fill:#fff;stroke:#dc9a1a;stroke-width:2.2}
+      .separator{stroke:#d8e1ec;stroke-width:1}
+      .relation-line{fill:none;stroke:#365a8c;stroke-width:2.2;marker-end:url(#arrow)}
+      .date-line{fill:none;stroke:#5f80c6;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1110" fill="#fcfcfb"/>
+  <text x="800" y="46" text-anchor="middle" class="page-title">GOLD LAYER — OLIST STAR SCHEMA</text>
+  <text x="800" y="76" text-anchor="middle" class="subtitle">1 fact table · 5 dimensions · Fact grain: one row per order item</text>
+
+  <!-- DIM DATE -->
+  <rect x="40" y="122" width="405" height="318" rx="12" class="dim-card"/>
+  <rect x="40" y="122" width="405" height="62" rx="12" fill="#3478bd"/>
+  <rect x="40" y="166" width="405" height="18" fill="#3478bd"/>
+  <text x="64" y="151" class="table-title">dim_date</text>
+  <text x="64" y="174" class="table-subtitle">ROLE-PLAYING DATE DIMENSION</text>
+  <rect x="62" y="202" width="35" height="20" rx="5" fill="#2aa775"/><text x="79" y="216" text-anchor="middle" class="label">PK</text>
+  <text x="110" y="217" class="field-strong">date_key</text>
+  <text x="420" y="217" text-anchor="end" class="datatype">INTEGER</text>
+  <line x1="62" y1="234" x2="423" y2="234" class="separator"/>
+  <text x="62" y="260" class="field">full_date</text>
+  <text x="420" y="260" text-anchor="end" class="datatype">DATE</text>
+  <text x="62" y="285" class="field">day_of_month</text>
+  <text x="420" y="285" text-anchor="end" class="datatype">TINYINT</text>
+  <text x="62" y="310" class="field">day_of_week</text>
+  <text x="420" y="310" text-anchor="end" class="datatype">TINYINT</text>
+  <text x="62" y="335" class="field">month_number</text>
+  <text x="420" y="335" text-anchor="end" class="datatype">TINYINT</text>
+  <text x="62" y="360" class="field">month_name</text>
+  <text x="420" y="360" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="62" y="385" class="field">quarter</text>
+  <text x="420" y="385" text-anchor="end" class="datatype">TINYINT</text>
+  <text x="62" y="410" class="field">year</text>
+  <text x="166" y="410" text-anchor="end" class="datatype">SMALLINT</text>
+  <text x="224" y="410" class="field">is_weekend</text>
+  <text x="420" y="410" text-anchor="end" class="datatype">BOOLEAN</text>
+
+  <!-- DIM CUSTOMER -->
+  <rect x="40" y="470" width="405" height="405" rx="12" class="dim-card"/>
+  <rect x="40" y="470" width="405" height="62" rx="12" fill="#3478bd"/>
+  <rect x="40" y="514" width="405" height="18" fill="#3478bd"/>
+  <text x="64" y="499" class="table-title">dim_customer</text>
+  <text x="64" y="522" class="table-subtitle">SCD TYPE 2 CUSTOMER DIMENSION</text>
+  <rect x="62" y="550" width="35" height="20" rx="5" fill="#2aa775"/><text x="79" y="564" text-anchor="middle" class="label">PK</text>
+  <text x="110" y="565" class="field-strong">customer_key</text>
+  <text x="420" y="565" text-anchor="end" class="datatype">BIGINT</text>
+  <line x1="62" y1="582" x2="423" y2="582" class="separator"/>
+  <text x="62" y="608" class="field">customer_id</text>
+  <text x="420" y="608" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="62" y="633" class="field">customer_unique_id</text>
+  <text x="420" y="633" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="62" y="658" class="field">customer_city</text>
+  <text x="420" y="658" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="62" y="683" class="field">customer_state</text>
+  <text x="420" y="683" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="62" y="708" class="field">customer_lat</text>
+  <text x="420" y="708" text-anchor="end" class="datatype">DOUBLE</text>
+  <text x="62" y="733" class="field">customer_longti</text>
+  <text x="420" y="733" text-anchor="end" class="datatype">DOUBLE</text>
+  <text x="62" y="758" class="field">created_at</text>
+  <text x="420" y="758" text-anchor="end" class="datatype">TIMESTAMP</text>
+  <text x="62" y="783" class="field">updated_at</text>
+  <text x="420" y="783" text-anchor="end" class="datatype">TIMESTAMP</text>
+  <text x="62" y="808" class="field">effective_date</text>
+  <text x="420" y="808" text-anchor="end" class="datatype">DATE</text>
+  <text x="62" y="833" class="field">expiry_date</text>
+  <text x="420" y="833" text-anchor="end" class="datatype">DATE</text>
+  <text x="62" y="858" class="field">is_current</text>
+  <text x="420" y="858" text-anchor="end" class="datatype">BOOLEAN</text>
+
+  <!-- FACT ORDER ITEM -->
+  <rect x="535" y="132" width="530" height="713" rx="14" class="fact-card"/>
+  <rect x="535" y="132" width="530" height="72" rx="14" fill="#d89100"/>
+  <rect x="535" y="184" width="530" height="20" fill="#d89100"/>
+  <text x="560" y="164" class="table-title">fact_order_item</text>
+  <text x="560" y="189" class="table-subtitle">FACT GRAIN: ONE ORDER_ID + ORDER_ITEM_ID</text>
+
+  <rect x="558" y="224" width="35" height="20" rx="5" fill="#2aa775"/><text x="575" y="238" text-anchor="middle" class="label">PK</text>
+  <text x="606" y="239" class="field-strong">order_item_key</text>
+  <text x="1025" y="239" text-anchor="end" class="datatype">BIGINT</text>
+  <line x1="558" y1="255" x2="1042" y2="255" class="separator"/>
+
+  <text x="558" y="282" class="field-strong">Degenerate identifiers</text>
+  <text x="578" y="307" class="field">order_id</text>
+  <text x="1025" y="307" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="578" y="332" class="field">order_item_id</text>
+  <text x="1025" y="332" text-anchor="end" class="datatype">INTEGER</text>
+
+  <line x1="558" y1="350" x2="1042" y2="350" class="separator"/>
+  <text x="558" y="377" class="field-strong">Dimension foreign keys</text>
+  <rect x="578" y="393" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="407" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="408" class="field">purchase_date_key</text>
+  <text x="1025" y="408" text-anchor="end" class="datatype">INTEGER</text>
+  <rect x="578" y="421" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="435" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="436" class="field">delivered_date_key</text>
+  <text x="1025" y="436" text-anchor="end" class="datatype">INTEGER NULL</text>
+  <rect x="578" y="449" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="463" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="464" class="field">customer_key</text>
+  <text x="1025" y="464" text-anchor="end" class="datatype">BIGINT</text>
+  <rect x="578" y="477" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="491" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="492" class="field">product_key</text>
+  <text x="1025" y="492" text-anchor="end" class="datatype">BIGINT</text>
+  <rect x="578" y="505" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="519" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="520" class="field">seller_key</text>
+  <text x="1025" y="520" text-anchor="end" class="datatype">BIGINT</text>
+  <rect x="578" y="533" width="35" height="20" rx="5" fill="#7254b5"/><text x="595" y="547" text-anchor="middle" class="label">FK</text>
+  <text x="626" y="548" class="field">order_status_key</text>
+  <text x="1025" y="548" text-anchor="end" class="datatype">SMALLINT</text>
+
+  <line x1="558" y1="570" x2="1042" y2="570" class="separator"/>
+  <text x="558" y="597" class="field-strong">Measures and analytics attributes</text>
+  <text x="578" y="624" class="measure">price</text>
+  <text x="790" y="624" text-anchor="end" class="datatype">DECIMAL(12,2)</text>
+  <text x="800" y="624" class="measure">freight_value</text>
+  <text x="1040" y="624" text-anchor="end" class="datatype">DECIMAL(12,2)</text>
+  <text x="578" y="650" class="measure">item_total</text>
+  <text x="790" y="650" text-anchor="end" class="datatype">DECIMAL(12,2)</text>
+  <text x="800" y="650" class="measure">review_score</text>
+  <text x="1040" y="650" text-anchor="end" class="datatype">TINYINT NULL</text>
+  <text x="578" y="676" class="measure">delivery_days</text>
+  <text x="790" y="676" text-anchor="end" class="datatype">INTEGER NULL</text>
+  <text x="800" y="676" class="measure">delivery_delay_days</text>
+  <text x="1040" y="676" text-anchor="end" class="datatype">INTEGER NULL</text>
+  <text x="578" y="702" class="measure">is_delivered</text>
+  <text x="790" y="702" text-anchor="end" class="datatype">BOOLEAN</text>
+  <text x="800" y="702" class="measure">is_late_delivery</text>
+  <text x="1040" y="702" text-anchor="end" class="datatype">BOOLEAN</text>
+  <text x="578" y="728" class="measure">shipping_limit_date</text>
+  <text x="1040" y="728" text-anchor="end" class="datatype">TIMESTAMP</text>
+
+  <rect x="558" y="758" width="484" height="62" rx="8" fill="#fff7e8" stroke="#e4af45"/>
+  <text x="580" y="783" class="note-title">Revenue rule</text>
+  <text x="580" y="806" class="note">item_total = price + freight_value</text>
+
+  <!-- DIM PRODUCT -->
+  <rect x="1155" y="102" width="405" height="385" rx="12" class="dim-card"/>
+  <rect x="1155" y="102" width="405" height="62" rx="12" fill="#3478bd"/>
+  <rect x="1155" y="146" width="405" height="18" fill="#3478bd"/>
+  <text x="1179" y="131" class="table-title">dim_product</text>
+  <text x="1179" y="154" class="table-subtitle">PRODUCT MASTER</text>
+  <rect x="1177" y="182" width="35" height="20" rx="5" fill="#2aa775"/><text x="1194" y="196" text-anchor="middle" class="label">PK</text>
+  <text x="1225" y="197" class="field-strong">product_key</text>
+  <text x="1538" y="197" text-anchor="end" class="datatype">BIGINT</text>
+  <line x1="1177" y1="214" x2="1538" y2="214" class="separator"/>
+  <text x="1177" y="240" class="field">product_id</text>
+  <text x="1538" y="240" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="1177" y="265" class="field">product_category_name</text>
+  <text x="1538" y="265" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="1177" y="290" class="field">product_category_name_english</text>
+  <text x="1538" y="290" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="1177" y="315" class="field">product_name_length</text>
+  <text x="1538" y="315" text-anchor="end" class="datatype">INTEGER</text>
+  <text x="1177" y="340" class="field">product_description_length</text>
+  <text x="1538" y="340" text-anchor="end" class="datatype">INTEGER</text>
+  <text x="1177" y="365" class="field">product_photos_qty</text>
+  <text x="1538" y="365" text-anchor="end" class="datatype">INTEGER</text>
+  <text x="1177" y="390" class="field">product_weight_g</text>
+  <text x="1538" y="390" text-anchor="end" class="datatype">DECIMAL(10,2)</text>
+  <text x="1177" y="415" class="field">product_length_cm</text>
+  <text x="1538" y="415" text-anchor="end" class="datatype">DECIMAL(10,2)</text>
+  <text x="1177" y="440" class="field">product_height_cm</text>
+  <text x="1538" y="440" text-anchor="end" class="datatype">DECIMAL(10,2)</text>
+  <text x="1177" y="465" class="field">product_width_cm</text>
+  <text x="1538" y="465" text-anchor="end" class="datatype">DECIMAL(10,2)</text>
+
+  <!-- DIM SELLER -->
+  <rect x="1155" y="505" width="405" height="265" rx="12" class="dim-card"/>
+  <rect x="1155" y="505" width="405" height="62" rx="12" fill="#3478bd"/>
+  <rect x="1155" y="549" width="405" height="18" fill="#3478bd"/>
+  <text x="1179" y="534" class="table-title">dim_seller</text>
+  <text x="1179" y="557" class="table-subtitle">SELLER GEOGRAPHY</text>
+  <rect x="1177" y="585" width="35" height="20" rx="5" fill="#2aa775"/><text x="1194" y="599" text-anchor="middle" class="label">PK</text>
+  <text x="1225" y="600" class="field-strong">seller_key</text>
+  <text x="1538" y="600" text-anchor="end" class="datatype">BIGINT</text>
+  <line x1="1177" y1="617" x2="1538" y2="617" class="separator"/>
+  <text x="1177" y="643" class="field">seller_id</text>
+  <text x="1538" y="643" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="1177" y="668" class="field">seller_zip_code_prefix</text>
+  <text x="1538" y="668" text-anchor="end" class="datatype">VARCHAR(5)</text>
+  <text x="1177" y="693" class="field">seller_city</text>
+  <text x="1538" y="693" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="1177" y="718" class="field">seller_state</text>
+  <text x="1538" y="718" text-anchor="end" class="datatype">VARCHAR(2)</text>
+  <text x="1177" y="743" class="field">seller_region</text>
+  <text x="1538" y="743" text-anchor="end" class="datatype">VARCHAR</text>
+
+  <!-- DIM ORDER STATUS -->
+  <rect x="535" y="884" width="530" height="166" rx="12" class="dim-card"/>
+  <rect x="535" y="884" width="530" height="52" rx="12" fill="#3478bd"/>
+  <rect x="535" y="922" width="530" height="14" fill="#3478bd"/>
+  <text x="560" y="917" class="table-title">dim_order_status</text>
+  <rect x="560" y="953" width="35" height="20" rx="5" fill="#2aa775"/><text x="577" y="967" text-anchor="middle" class="label">PK</text>
+  <text x="608" y="968" class="field-strong">order_status_key</text>
+  <text x="790" y="968" text-anchor="end" class="datatype">SMALLINT</text>
+  <text x="820" y="968" class="field">order_status</text>
+  <text x="1040" y="968" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="560" y="997" class="field">status_group</text>
+  <text x="790" y="997" text-anchor="end" class="datatype">VARCHAR</text>
+  <text x="820" y="997" class="field">is_completed</text>
+  <text x="1040" y="997" text-anchor="end" class="datatype">BOOLEAN</text>
+  <text x="820" y="1025" class="field">is_cancelled</text>
+  <text x="1040" y="1025" text-anchor="end" class="datatype">BOOLEAN</text>
+
+  <!-- RELATIONSHIPS -->
+  <path d="M445 274 C492 274 500 403 535 403" class="date-line"/>
+  <text x="461" y="289" class="relation">1</text><text x="515" y="390" class="relation">*</text>
+  <text x="458" y="316" class="relation">purchase date</text>
+  <path d="M445 330 C505 330 497 431 535 431" class="date-line"/>
+  <text x="458" y="350" class="relation">delivered date</text>
+
+  <path d="M445 660 C492 660 500 459 535 459" class="relation-line"/>
+  <text x="462" y="647" class="relation">1</text><text x="515" y="452" class="relation">*</text>
+
+  <path d="M1155 292 C1115 292 1105 487 1065 487" class="relation-line"/>
+  <text x="1136" y="279" class="relation">1</text><text x="1077" y="480" class="relation">*</text>
+
+  <path d="M1155 642 C1115 642 1105 515 1065 515" class="relation-line"/>
+  <text x="1136" y="660" class="relation">1</text><text x="1077" y="508" class="relation">*</text>
+
+  <path d="M800 884 L800 845" class="relation-line"/>
+  <text x="815" y="878" class="relation">1</text><text x="815" y="862" class="relation">*</text>
+
+  <!-- LEGEND AND MODELLING NOTE -->
+  <rect x="40" y="884" width="405" height="166" rx="12" fill="#f3f7fc" stroke="#a9bdd5"/>
+  <text x="62" y="914" class="note-title">Relationship legend</text>
+  <rect x="62" y="933" width="35" height="20" rx="5" fill="#2aa775"/><text x="79" y="947" text-anchor="middle" class="label">PK</text>
+  <text x="110" y="948" class="note">Dimension primary key</text>
+  <rect x="62" y="963" width="35" height="20" rx="5" fill="#7254b5"/><text x="79" y="977" text-anchor="middle" class="label">FK</text>
+  <text x="110" y="978" class="note">Fact foreign key</text>
+  <text x="62" y="1005" class="datatype">VARCHAR</text>
+  <text x="142" y="1005" class="note">DuckDB/Iceberg data type</text>
+  <text x="62" y="1032" class="note">1 → * : one dimension row to many fact rows</text>
+
+  <rect x="1155" y="884" width="405" height="166" rx="12" fill="#fff7e8" stroke="#e4af45"/>
+  <text x="1177" y="914" class="note-title">Payment modelling</text>
+  <text x="1177" y="942" class="note">Payment remains in Silver for reconciliation.</text>
+  <text x="1177" y="968" class="note">Do not join payment_value directly to item grain.</text>
+  <text x="1177" y="994" class="note">Revenue analysis uses price and freight_value.</text>
+
+  <rect x="258" y="1072" width="1084" height="26" rx="9" fill="#fff" stroke="#b4c2d4"/>
+  <text x="800" y="1090" text-anchor="middle" class="note">Gold supports revenue, product rating, seller performance, customer, status and delivery analysis.</text>
+</svg>

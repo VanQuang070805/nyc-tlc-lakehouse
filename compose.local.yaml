@@ -1,0 +1,121 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: olist-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        until mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"; do
+          sleep 2
+        done
+        mc mb --ignore-existing local/warehouse
+
+  iceberg-rest:
+    image: apache/iceberg-rest-fixture:latest
+    container_name: olist-iceberg-rest
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      CATALOG_CATALOG_NAME: olist_catalog
+      CATALOG_WAREHOUSE: s3://warehouse
+      CATALOG_URI: jdbc:sqlite:/tmp/iceberg_catalog.db?journal_mode=WAL
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_ACCESS__KEY__ID: ${MINIO_ROOT_USER}
+      CATALOG_S3_SECRET__ACCESS__KEY: ${MINIO_ROOT_PASSWORD}
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      CATALOG_S3_REGION: us-east-1
+      AWS_REGION: us-east-1
+      AWS_DEFAULT_REGION: us-east-1
+      LOG_LEVEL: WARN
+    ports:
+      - "8181:8181"
+    volumes:
+      - iceberg-catalog:/tmp
+    restart: unless-stopped
+
+  # Airflow Standalone is sufficient and lighter than a full Celery cluster.
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: olist-airflow:dev
+    container_name: olist-airflow
+    command: standalone
+    depends_on:
+      iceberg-rest:
+        condition: service_started
+    environment:
+      AIRFLOW_HOME: /opt/airflow/data
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/config/simple_auth_manager_passwords.json
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      ICEBERG_REST_ENDPOINT: http://iceberg-rest:8181
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/config:/opt/airflow/config
+      - ./airflow/plugins:/opt/airflow/plugins
+      - ./dbt:/opt/airflow/dbt
+      - ./duckdb:/opt/airflow/duckdb
+      - ./scripts:/opt/airflow/scripts
+      - ./src:/opt/airflow/src
+      - ./artifacts:/opt/airflow/artifacts
+      - airflow-data:/opt/airflow/data
+    restart: unless-stopped
+
+  # DuckDB is a CLI tool: run it only when needed.
+  duckdb:
+    image: duckdb/duckdb:1.5.5
+    profiles: ["tools"]
+    entrypoint: ["duckdb"]
+    working_dir: /workspace
+    volumes:
+      - ./duckdb:/workspace
+    stdin_open: true
+    tty: true
+
+  dbt:
+    image: ghcr.io/kestra-io/dbt-duckdb:latest
+    profiles: ["tools"]
+    working_dir: /workspace
+    volumes:
+      - ./dbt:/workspace
+      - ./artifacts:/artifacts
+    entrypoint: ["dbt"]
+
+volumes:
+  minio-data:
+    name: olist-minio-data
+  iceberg-catalog:
+    name: olist-iceberg-catalog
+  airflow-data:
+    name: olist-airflow-data

@@ -1,0 +1,21 @@
+# Local secrets
+.env
+airflow/config/*.json
+airflow/config/airflow.cfg
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# dbt generated files
+dbt/target/
+dbt/logs/
+
+# Local generated artifacts
+airflow/logs/
+artifacts/
+*.duckdb
+
+# Source files are immutable local inputs, not repository source code.
+src/*.csv

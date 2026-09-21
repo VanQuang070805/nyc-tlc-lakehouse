@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1420" viewBox="0 0 1920 1420" role="img" aria-labelledby="title desc">
+  <title id="title">Olist Local Lakehouse Architecture</title>
+  <desc id="desc">Architecture sketch inspired by a layered data platform diagram. It shows Olist sources, Airflow ingestion, MinIO and Iceberg medallion layers, DuckDB and dbt, a one-fact star schema, data quality, observability, orchestration, DevOps and Power BI.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#172b4d"/></marker>
+    <marker id="dashArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#5579c9"/></marker>
+    <style>
+      .title{font:700 40px 'Segoe UI',Arial,sans-serif;fill:#122443;letter-spacing:.4px}
+      .subtitle{font:italic 21px 'Segoe UI',Arial,sans-serif;fill:#617089}
+      .col{font:700 18px 'Segoe UI',Arial,sans-serif;fill:#173565;letter-spacing:.4px}
+      .section{font:700 20px 'Segoe UI',Arial,sans-serif;fill:#173565}
+      .cardtitle{font:700 17px 'Segoe UI',Arial,sans-serif;fill:#172b4d}
+      .cardtext{font:14px 'Segoe UI',Arial,sans-serif;fill:#445775}
+      .small{font:13px 'Segoe UI',Arial,sans-serif;fill:#445775}
+      .tiny{font:11px 'Segoe UI',Arial,sans-serif;fill:#52647e}
+      .label{font:700 14px 'Segoe UI',Arial,sans-serif;fill:#173565}
+      .frame{fill:#fff;stroke-width:2;stroke-dasharray:5 5}
+      .card{fill:#fff;stroke:#afbdd2;stroke-width:1.7}
+      .flow{fill:none;stroke:#172b4d;stroke-width:2.4;marker-end:url(#arrow)}
+      .monitor{fill:none;stroke:#5579c9;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#dashArrow)}
+    </style>
+  </defs>
+  <rect width="1920" height="1420" fill="#fcfcfb"/>
+  <text x="960" y="54" text-anchor="middle" class="title">OLIST LOCAL LAKEHOUSE</text>
+  <text x="960" y="88" text-anchor="middle" class="subtitle">MinIO · Apache Iceberg · DuckDB · dbt Core · Apache Airflow · Power BI</text>
+
+  <!-- Top columns -->
+  <rect x="25" y="125" width="190" height="600" rx="12" class="frame" stroke="#9bb3d1"/>
+  <text x="120" y="158" text-anchor="middle" class="col">DATA SOURCES</text>
+  <circle cx="120" cy="210" r="32" fill="#20beff"/><svg x="96" y="186" width="48" height="48" viewBox="0 0 24 24"><path d="M.1025 7.3475c-.0681 0-.1022.0341-.1022.102v6.752c0 .0681.034.1022.1022.1022h.7049c.068 0 .1022-.034.1022-.1023v-1.481l.4187-.3985 1.5016 1.91c.041.0477.0884.0716.143.0716h.9091c.0476 0 .0748-.0135.0817-.0407.0135-.041.0066-.075-.0206-.1023L1.9613 11.6987l1.9002-1.8384c.0204-.0205.0237-.051.01-.092-.0137-.0339-.0408-.051-.0816-.051h-.9398c-.0477 0-.0953.024-.143.0716L.9096 11.607V7.4496c0-.0679-.0342-.102-.1022-.102zM5.961 9.6254c-.5653 0-1.11.1806-1.6343.5415-.0545.0545-.0648.102-.0307.143l.3676.5208c.0272.0477.0717.0545.133.0204.3948-.2722.783-.4086 1.1644-.4086.2927 0 .5158.0886.669.2656.1532.1771.2197.3917.1992.6436-.6606.0681-1.1545.1495-1.4813.245-.8308.2383-1.2461.6913-1.2461 1.3586 0 .4222.1533.7695.4598 1.0419.3132.2654.6845.3982 1.1134.3982.4698 0 .8545-.1125 1.1542-.3372v.1432c0 .0682.0374.102.1123.102h.7048c.068 0 .102-.0338.102-.102V11.372c0-.6604-.2245-1.1406-.6739-1.4403-.3065-.2043-.6776-.3063-1.1134-.3063zm4.3225 0c-.6742 0-1.195.2622-1.5627.7865-.3133.4359-.4699.9671-.4699 1.5936 0 .6604.1634 1.2087.4903 1.6444.3744.4972.892.7455 1.5526.7455.5313 0 .9567-.1327 1.2768-.3982v.531c0 .858-.4122 1.287-1.236 1.287-.361 0-.732-.1907-1.1132-.572a.098.098 0 0 0-.0716-.0306c-.034 0-.0613.0102-.0817.0307l-.4802.48c-.0408.0613-.0375.1124.0103.1532.1361.1157.2554.2129.3576.2911.102.0783.1905.1413.2656.189.354.1975.7284.2961 1.1235.2961.6808 0 1.207-.1925 1.5781-.577.371-.3848.5567-.9484.5567-1.6903V9.8196c0-.068-.034-.102-.102-.102h-.705c-.0682 0-.1021.034-.1021.102v.2043c-.3471-.2657-.7763-.3985-1.287-.3985zm4.8021 0c-.6742 0-1.195.2622-1.5627.7865-.3132.4359-.4699.9671-.4699 1.5936 0 .6604.1633 1.2087.4903 1.6444.3744.497.892.7455 1.5526.7455.5311 0 .9566-.1327 1.2768-.3982v.531c0 .858-.4122 1.287-1.236 1.287-.361 0-.732-.1907-1.1133-.572a.098.098 0 0 0-.0716-.0306c-.034 0-.0612.0102-.0816.0307l-.48.48c-.0409.0613-.0376.1124.01.1532.1363.1157.2555.2129.3576.2911.1021.0783.1906.1413.2657.189.354.1975.7285.2961 1.1237.2961.6808 0 1.2068-.1925 1.5781-.577.371-.3848.5565-.9484.5565-1.6903V9.8196c0-.068-.034-.102-.102-.102h-.7049c-.0682 0-.1022.034-.1022.102v.2043c-.3474-.2657-.7763-.3985-1.287-.3985zM21.8558 9.6254c-.6537 0-1.185.211-1.5936.6332-.4427.463-.664 1.0283-.664 1.6956 0 .7083.225 1.2905.6743 1.7467.463.463 1.042.6945 1.7366.6945.6467 0 1.2154-.1838 1.7057-.5515.0545-.041.0545-.0884 0-.143l-.4802-.4903c-.041-.0409-.0919-.0409-.1533 0-.2998.2112-.6368.3167-1.0112.3167-.4222 0-.7729-.119-1.052-.3576-.2452-.2248-.3882-.5038-.429-.8375h3.3197c.0679 0 .1022-.0341.1022-.1023l.01-.2244c.0341-.6878-.1668-1.26-.6025-1.7162-.4224-.4426-.9432-.664-1.5627-.664zM24 13.174h-2.4618c.0613-.3269.2077-.5925.4392-.7968.2313-.2042.5004-.3063.8069-.3063.3268 0 .6062.1056.8377.3166.245.211.371.4734.378.7865z" fill="white"/></svg>
+  <text x="120" y="260" text-anchor="middle" class="cardtitle">Kaggle Olist</text>
+  <text x="120" y="287" text-anchor="middle" class="small">9 CSV files</text>
+  <text x="120" y="311" text-anchor="middle" class="small">orders · items</text>
+  <text x="120" y="335" text-anchor="middle" class="small">customers · products</text>
+  <text x="120" y="359" text-anchor="middle" class="small">sellers · reviews</text>
+  <rect x="48" y="405" width="144" height="130" rx="10" class="card" stroke="#7da8df"/>
+  <text x="120" y="438" text-anchor="middle" class="cardtitle">Source contract</text>
+  <text x="62" y="469" class="small">• schema check</text>
+  <text x="62" y="493" class="small">• file checksum</text>
+  <text x="62" y="517" class="small">• row count</text>
+  <text x="120" y="585" text-anchor="middle" class="small">Static batch source</text>
+
+  <rect x="235" y="125" width="245" height="600" rx="12" class="frame" stroke="#bd90df"/>
+  <text x="357" y="158" text-anchor="middle" class="col" fill="#6b2aa5">DATA INGESTION LAYER</text>
+  <rect x="255" y="190" width="205" height="190" rx="12" class="card" stroke="#bb8de0"/>
+  <circle cx="295" cy="232" r="26" fill="#6b38a8"/><svg x="273" y="210" width="44" height="44" viewBox="0 0 24 24"><path d="M17.195 16.822l4.002-4.102C23.55 10.308 23.934 5.154 24 .43a.396.396 0 0 0-.246-.373.392.392 0 0 0-.437.09l-6.495 6.658-4.102-4.003C10.309.45 5.154.066.43 0H.423a.397.397 0 0 0-.277.683l6.658 6.494-4.003 4.103C.45 13.692.065 18.846 0 23.57a.398.398 0 0 0 .683.282l6.494-6.657 3.934 3.837.17.165c2.41 2.353 7.565 2.737 12.288 2.803h.006a.397.397 0 0 0 .277-.683l-6.657-6.495z" fill="white"/></svg>
+  <text x="335" y="229" class="cardtitle">Apache Airflow</text>
+  <text x="335" y="252" class="small">DAG orchestration</text>
+  <rect x="275" y="281" width="165" height="35" rx="8" fill="#f7efff" stroke="#c49ae4"/>
+  <text x="357" y="304" text-anchor="middle" class="small">Olist batch pipeline</text>
+  <rect x="275" y="326" width="165" height="35" rx="8" fill="#f7efff" stroke="#c49ae4"/>
+  <text x="357" y="349" text-anchor="middle" class="small">retry · schedule · log</text>
+  <rect x="255" y="420" width="205" height="165" rx="12" class="card" stroke="#bb8de0"/>
+  <circle cx="300" cy="462" r="24" fill="#c72e49"/><svg x="278" y="440" width="44" height="44" viewBox="0 0 24 24"><path d="M13.2072.006c-.6216-.0478-1.2.1943-1.6211.582a2.15 2.15 0 0 0-.0938 3.0352l3.4082 3.5507a3.042 3.042 0 0 1-.664 4.6875l-.463.2383V7.2853a15.4198 15.4198 0 0 0-8.0174 10.4862v.0176l6.5487-3.3281v7.621L13.7794 24V13.6817l.8965-.4629a4.4432 4.4432 0 0 0 1.2207-7.0292l-3.371-3.5254a.7489.7489 0 0 1 .037-1.0547.7522.7522 0 0 1 1.0567.0371l.4668.4863-.006.0059 4.0704 4.2441a.0566.0566 0 0 0 .082 0 .06.06 0 0 0 0-.0703l-3.1406-5.1425-.1484.1425.1484-.1445C14.4945.3926 13.8287.0538 13.2072.006zM12.3048 9.8712v2.9941l-4.1523 2.1484a13.9787 13.9787 0 0 1 2.7676-3.9277 14.1784 14.1784 0 0 1 1.3847-1.2148z" fill="white"/></svg>
+  <text x="337" y="459" class="cardtitle">MinIO Landing</text>
+  <text x="337" y="481" class="small">S3-compatible lake</text>
+  <text x="275" y="520" class="small">raw CSV · manifest</text>
+  <text x="275" y="545" class="small">immutable · replayable</text>
+  <text x="357" y="638" text-anchor="middle" class="small">Airflow loads raw files</text>
+
+  <!-- central platform -->
+  <rect x="500" y="125" width="800" height="600" rx="12" class="frame" stroke="#9aaed1"/>
+  <text x="900" y="158" text-anchor="middle" class="col">DATA PLATFORM — MEDALLION ARCHITECTURE</text>
+  <text x="620" y="190" text-anchor="middle" class="label" fill="#d35315">BRONZE (RAW)</text>
+  <text x="900" y="190" text-anchor="middle" class="label" fill="#6d7481">SILVER (STAGING)</text>
+  <text x="1180" y="190" text-anchor="middle" class="label" fill="#c47b00">GOLD (MARTS)</text>
+
+  <rect x="525" y="215" width="220" height="355" rx="12" class="card" stroke="#f0a06f"/>
+  <text x="635" y="248" text-anchor="middle" class="cardtitle" fill="#c54f1a">MINIO + ICEBERG</text>
+  <!-- MinIO + Iceberg: storage/table-format badges -->
+  <circle cx="635" cy="290" r="28" fill="#c72f2f"/>
+  <path d="M617 300 C619 286 625 277 635 277 C645 277 651 286 653 300" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path d="M622 300 C624 290 629 284 635 284 C641 284 646 290 648 300" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path d="M627 300 C628 294 631 290 635 290 C639 290 642 294 643 300" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <text x="635" y="322" text-anchor="middle" class="tiny" fill="#a83a2a">MinIO storage</text>
+  <text x="550" y="348" class="small">• orders_bronze</text>
+  <text x="550" y="374" class="small">• order_items_bronze</text>
+  <text x="550" y="400" class="small">• customers_bronze</text>
+  <text x="550" y="426" class="small">• products_bronze</text>
+  <text x="550" y="452" class="small">• sellers_bronze</text>
+  <text x="550" y="478" class="small">• reviews/payments</text>
+  <rect x="550" y="510" width="170" height="38" rx="8" fill="#fff4ed" stroke="#f0a06f"/>
+  <text x="635" y="535" text-anchor="middle" class="small">raw + ingestion metadata</text>
+
+  <rect x="805" y="215" width="220" height="355" rx="12" class="card" stroke="#aeb4be"/>
+  <text x="915" y="248" text-anchor="middle" class="cardtitle">DUCKDB + ICEBERG</text>
+  <!-- DuckDB badge -->
+  <circle cx="915" cy="290" r="28" fill="#1f252b"/>
+  <svg x="887" y="262" width="56" height="56" viewBox="0 0 24 24"><path d="M12 0C5.363 0 0 5.363 0 12s5.363 12 12 12 12-5.363 12-12S18.637 0 12 0zM9.502 7.03a4.974 4.974 0 0 1 4.97 4.97 4.974 4.974 0 0 1-4.97 4.97A4.974 4.974 0 0 1 4.532 12a4.974 4.974 0 0 1 4.97-4.97zm6.563 3.183h2.351c.98 0 1.787.782 1.787 1.762s-.807 1.789-1.787 1.789h-2.351v-3.551z" fill="#fff000"/></svg>
+  <text x="915" y="322" text-anchor="middle" class="tiny" fill="#4e555c">DuckDB engine</text>
+  <text x="830" y="348" class="small">• typed columns</text>
+  <text x="830" y="374" class="small">• deduplication</text>
+  <text x="830" y="400" class="small">• null handling</text>
+  <text x="830" y="426" class="small">• business rules</text>
+  <text x="830" y="452" class="small">• delivery metrics</text>
+  <text x="830" y="478" class="small">• review aggregation</text>
+  <rect x="830" y="510" width="170" height="38" rx="8" fill="#f6f7f8" stroke="#aeb4be"/>
+  <text x="915" y="535" text-anchor="middle" class="small">clean + conformed</text>
+
+  <rect x="1085" y="215" width="190" height="355" rx="12" class="card" stroke="#e5a731"/>
+  <text x="1180" y="248" text-anchor="middle" class="cardtitle" fill="#a26800">DBT CORE + DUCKDB</text>
+  <!-- dbt Core badge -->
+  <circle cx="1180" cy="290" r="28" fill="#ff694b"/>
+  <text x="1180" y="299" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="white">dbt</text>
+  <path d="M1166 305 H1194" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <text x="1180" y="322" text-anchor="middle" class="tiny" fill="#bb482f">dbt Core</text>
+  <text x="1105" y="344" class="small">Dimensions:</text>
+  <text x="1105" y="370" class="small">• dim_date</text>
+  <text x="1105" y="394" class="small">• dim_customer</text>
+  <text x="1105" y="418" class="small">• dim_product</text>
+  <text x="1105" y="442" class="small">• dim_seller</text>
+  <text x="1105" y="466" class="small">• dim_order_status</text>
+  <text x="1105" y="502" class="small">Fact:</text>
+  <text x="1105" y="528" class="small">• fact_order_item</text>
+  <text x="1105" y="552" class="tiny">grain: order + item</text>
+
+  <!-- catalog -->
+  <rect x="1320" y="125" width="260" height="600" rx="12" class="frame" stroke="#9bd2c1"/>
+  <text x="1450" y="158" text-anchor="middle" class="col" fill="#197455">CATALOG &amp; QUALITY</text>
+  <rect x="1340" y="215" width="220" height="145" rx="12" class="card" stroke="#87c7b2"/>
+  <circle cx="1380" cy="255" r="25" fill="#1c6fa8"/><path d="M1365 266 L1377 241 L1382 251 L1389 235 L1398 266 Z" fill="#bfefff"/><path d="M1365 266 L1377 241 L1374 266 Z" fill="white"/><path d="M1382 251 L1389 235 L1387 266 Z" fill="#78c7e8"/>
+  <text x="1420" y="253" class="cardtitle">Iceberg Catalog</text>
+  <text x="1360" y="294" class="small">metadata · snapshots</text>
+  <text x="1360" y="320" class="small">schema evolution</text>
+  <rect x="1340" y="395" width="220" height="145" rx="12" class="card" stroke="#87c7b2"/>
+  <circle cx="1380" cy="435" r="25" fill="#ff694b"/>
+  <g fill="white"><circle cx="1369" cy="430" r="4"/><circle cx="1376" cy="423" r="4"/><circle cx="1385" cy="423" r="4"/><circle cx="1392" cy="430" r="4"/><circle cx="1380" cy="442" r="4"/></g>
+  <text x="1420" y="433" class="cardtitle">dbt Core Tests</text>
+  <text x="1360" y="474" class="small">not null · unique</text>
+  <text x="1360" y="500" class="small">relationships · accepted</text>
+  <text x="1360" y="526" class="small">reconciliation counts</text>
+
+  <!-- application -->
+  <rect x="1600" y="125" width="295" height="600" rx="12" class="frame" stroke="#7eafd9"/>
+  <text x="1747" y="158" text-anchor="middle" class="col" fill="#22619d">APPLICATION LAYER</text>
+  <rect x="1620" y="215" width="255" height="240" rx="12" class="card" stroke="#82b2e0"/>
+  <rect x="1635" y="232" width="50" height="50" rx="8" fill="#172b4d"/>
+  <rect x="1646" y="260" width="7" height="13" rx="1" fill="#f2c811"/><rect x="1657" y="250" width="7" height="23" rx="1" fill="#f2c811"/><rect x="1668" y="242" width="7" height="31" rx="1" fill="#f2c811"/>
+  <text x="1700" y="255" class="cardtitle">Power BI</text>
+  <text x="1640" y="300" class="small">• revenue dashboard</text>
+  <text x="1640" y="326" class="small">• product performance</text>
+  <text x="1640" y="352" class="small">• seller performance</text>
+  <text x="1640" y="378" class="small">• delivery analytics</text>
+  <text x="1640" y="404" class="small">• customer segments</text>
+  <rect x="1620" y="490" width="255" height="105" rx="12" fill="#edf6ff" stroke="#82b2e0"/>
+  <text x="1747" y="525" text-anchor="middle" class="cardtitle">DuckDB SQL</text>
+  <text x="1747" y="553" text-anchor="middle" class="small">ad-hoc analytics</text>
+  <text x="1747" y="577" text-anchor="middle" class="small">Gold validation</text>
+
+  <!-- arrows top -->
+  <path d="M215 380 L250 380" class="flow"/>
+  <path d="M480 380 L515 380" class="flow"/>
+  <path d="M745 380 L795 380" class="flow"/>
+  <path d="M1025 380 L1075 380" class="flow"/>
+  <path d="M1275 380 L1330 380" class="flow"/>
+  <path d="M1580 380 L1610 380" class="flow"/>
+
+  <!-- Lower layers -->
+  <rect x="25" y="770" width="1870" height="165" rx="12" class="frame" stroke="#79b7a2"/>
+  <text x="55" y="805" class="section" fill="#197455">DATA OBSERVABILITY &amp; AUDIT</text>
+  <rect x="350" y="825" width="285" height="75" rx="10" class="card" stroke="#91cbb8"/>
+  <text x="493" y="854" text-anchor="middle" class="cardtitle">Manifest &amp; row counts</text>
+  <text x="493" y="880" text-anchor="middle" class="small">run_id · checksum · reconciliation</text>
+  <rect x="670" y="825" width="285" height="75" rx="10" class="card" stroke="#91cbb8"/>
+  <text x="813" y="854" text-anchor="middle" class="cardtitle">Freshness &amp; pipeline status</text>
+  <text x="813" y="880" text-anchor="middle" class="small">success · failed · duration</text>
+  <rect x="990" y="825" width="285" height="75" rx="10" class="card" stroke="#91cbb8"/>
+  <text x="1133" y="854" text-anchor="middle" class="cardtitle">Iceberg snapshots</text>
+  <text x="1133" y="880" text-anchor="middle" class="small">snapshot id · table history</text>
+  <rect x="1310" y="825" width="285" height="75" rx="10" class="card" stroke="#91cbb8"/>
+  <text x="1453" y="854" text-anchor="middle" class="cardtitle">Alerts &amp; artifacts</text>
+  <text x="1453" y="880" text-anchor="middle" class="small">logs · dbt docs · quality results</text>
+
+  <rect x="25" y="965" width="1870" height="165" rx="12" class="frame" stroke="#bd90df"/>
+  <text x="55" y="1000" class="section" fill="#6b2aa5">ORCHESTRATION LAYER</text>
+  <circle cx="105" cy="1060" r="28" fill="#6d3db6"/><svg x="81" y="1036" width="48" height="48" viewBox="0 0 24 24"><path d="M17.195 16.822l4.002-4.102C23.55 10.308 23.934 5.154 24 .43a.396.396 0 0 0-.246-.373.392.392 0 0 0-.437.09l-6.495 6.658-4.102-4.003C10.309.45 5.154.066.43 0H.423a.397.397 0 0 0-.277.683l6.658 6.494-4.003 4.103C.45 13.692.065 18.846 0 23.57a.398.398 0 0 0 .683.282l6.494-6.657 3.934 3.837.17.165c2.41 2.353 7.565 2.737 12.288 2.803h.006a.397.397 0 0 0 .277-.683l-6.657-6.495z" fill="white"/></svg>
+  <text x="150" y="1055" class="cardtitle">Apache Airflow</text>
+  <text x="150" y="1082" class="small">DAGs coordinate the batch workflow</text>
+  <rect x="530" y="1030" width="250" height="58" rx="10" fill="#f7efff" stroke="#c49ae4"/><text x="655" y="1065" text-anchor="middle" class="small">1. ingest + validate</text>
+  <rect x="810" y="1030" width="250" height="58" rx="10" fill="#f7efff" stroke="#c49ae4"/><text x="935" y="1065" text-anchor="middle" class="small">2. bronze load</text>
+  <rect x="1090" y="1030" width="250" height="58" rx="10" fill="#f7efff" stroke="#c49ae4"/><text x="1215" y="1065" text-anchor="middle" class="small">3. dbt run + test</text>
+  <rect x="1370" y="1030" width="250" height="58" rx="10" fill="#f7efff" stroke="#c49ae4"/><text x="1495" y="1065" text-anchor="middle" class="small">4. audit + notify</text>
+
+  <rect x="25" y="1160" width="1870" height="165" rx="12" class="frame" stroke="#8bb9a5"/>
+  <text x="55" y="1195" class="section" fill="#197455">DEVOPS &amp; LOCAL DEVELOPMENT</text>
+  <rect x="410" y="1225" width="240" height="58" rx="10" fill="#effaf4" stroke="#91cbb8"/>
+  <svg x="425" y="1235" width="72" height="48" viewBox="0 0 24 24"><path d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 0 0 .186-.186V3.574a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 0 0 .186-.186V6.29a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 0 0 .184-.186V6.29a.185.185 0 0 0-.185-.185H8.1a.185.185 0 0 0-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 0 0 .185-.186V6.29a.185.185 0 0 0-.185-.185H5.136a.186.186 0 0 0-.186.185v1.887c0 .102.084.185.186.185m5.893 2.715h2.118a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185 0 0 0-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 0 0 .185-.185V9.006a.186.186 0 0 0-.184-.186h-2.12a.186.186 0 0 0-.186.186v1.887c0 .102.084.185.186.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 0 0-.75.748 11.376 11.376 0 0 0 .692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 0 0 3.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z" fill="#2496ED"/></svg>
+  <text x="550" y="1260" text-anchor="middle" class="small">Docker Compose</text>
+  <rect x="680" y="1225" width="240" height="58" rx="10" fill="#effaf4" stroke="#91cbb8"/>
+  <circle cx="720" cy="1254" r="16" fill="#20242a"/><path d="M709 1251 L713 1244 L718 1248 Q720 1247 722 1248 L727 1244 L731 1251 V1263 Q720 1270 709 1263 Z" fill="white"/><circle cx="715" cy="1255" r="1.5" fill="#20242a"/><circle cx="725" cy="1255" r="1.5" fill="#20242a"/>
+  <text x="820" y="1260" text-anchor="middle" class="small">Git + GitHub</text>
+  <rect x="950" y="1225" width="240" height="58" rx="10" fill="#effaf4" stroke="#91cbb8"/>
+  <circle cx="990" cy="1254" r="16" fill="#ff694b"/><g fill="white"><circle cx="983" cy="1251" r="3"/><circle cx="988" cy="1246" r="3"/><circle cx="994" cy="1246" r="3"/><circle cx="999" cy="1251" r="3"/><circle cx="991" cy="1260" r="3"/></g>
+  <text x="1090" y="1260" text-anchor="middle" class="small">dbt docs + lineage</text>
+  <rect x="1220" y="1225" width="240" height="58" rx="10" fill="#effaf4" stroke="#91cbb8"/>
+  <rect x="1251" y="1249" width="21" height="17" rx="3" fill="#63758e"/><path d="M1256 1249 v-5 a5 5 0 0 1 10 0 v5" fill="none" stroke="#63758e" stroke-width="3"/><circle cx="1261.5" cy="1257" r="2" fill="white"/>
+  <text x="1360" y="1260" text-anchor="middle" class="small">Pinned .env + secrets</text>
+
+  <!-- metadata/control connectors -->
+  <path d="M1450 725 L1450 770" class="monitor"/>
+  <path d="M900 725 L900 770" class="monitor"/>
+  <path d="M357 725 L357 770" class="monitor"/>
+  <path d="M900 935 L900 965" class="monitor"/>
+  <path d="M900 1130 L900 1160" class="monitor"/>
+
+  <rect x="280" y="1350" width="1360" height="42" rx="12" fill="#fff" stroke="#afbdd2"/>
+  <text x="960" y="1377" text-anchor="middle" class="small">MinIO stores data files · Iceberg manages table state · DuckDB/dbt transforms · Airflow orchestrates · Power BI consumes Gold</text>
+</svg>
